@@ -1,0 +1,12 @@
+torch
+pandas
+openpyxl
+numpy
+opencv-python
+tokenizers
+rapidfuzz
+uharfbuzz
+freetype-py
+fastapi
+uvicorn
+python-multipart

@@ -1,0 +1,8 @@
+# private dataset: never published
+data/
+
+# local artefacts
+__pycache__/
+*.png
+models/*.log
+models/ocr_v1*

@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulu SLM · Translate & Recognise Tulu</title>
+<style>
+  :root{
+    --bg:#f7f3ec; --surface:#fffdf9; --ink:#1d1a16; --muted:#6f665b; --line:#e7dfd2;
+    --accent:#9e1b1f; --accent-ink:#fff; --accent-soft:#f6e3e0; --gold:#c8961e; --gold-soft:#f8eed6;
+    --ok:#2e7d4f; --radius:14px; --shadow:0 1px 2px rgba(40,30,20,.05),0 8px 24px rgba(40,30,20,.06);
+    --indic:"Nirmala UI","Noto Sans Kannada","Noto Sans Malayalam","Tunga","Kartika","Mallige Tigalari",sans-serif;
+  }
+  @font-face{font-family:"Mallige Tigalari";src:url("/fonts/Mallige_Unicode.ttf") format("truetype");unicode-range:U+11380-113FF;font-display:swap}
+  .tg{font-family:"Mallige Tigalari",var(--indic);font-size:1.12em;line-height:1.9}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif}
+  header{background:linear-gradient(120deg,#7d1316,#a4161a 55%,#b8461c);color:#fff}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0 10px}
+  .brand{display:flex;align-items:center;gap:14px}
+  .logo{width:46px;height:46px;border-radius:12px;background:rgba(255,255,255,.14);display:grid;place-items:center;
+        font:600 22px/1 var(--indic);border:1px solid rgba(255,255,255,.25)}
+  .brand h1{margin:0;font-size:22px;letter-spacing:.2px}
+  .brand p{margin:2px 0 0;opacity:.82;font-size:13.5px}
+  .status{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+  .pill{font-size:12px;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+  .pill b{font-weight:600}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#f3c969;vertical-align:1px}
+  .dot.on{background:#7be0a0}
+  nav{display:flex;gap:4px;padding-top:8px;overflow-x:auto}
+  nav button{all:unset;cursor:pointer;padding:11px 16px;border-radius:10px 10px 0 0;color:rgba(255,255,255,.82);font-weight:500;white-space:nowrap}
+  nav button:hover{color:#fff;background:rgba(255,255,255,.08)}
+  nav button.active{background:var(--bg);color:var(--accent)}
+  main{padding:28px 0 60px}
+  .panel{display:none}.panel.active{display:block}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:1000px){.grid3{grid-template-columns:1fr}}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}.top{flex-direction:column;align-items:flex-start}.status{justify-content:flex-start}}
+  .bar{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  select,input[type=text]{font:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  select:focus,input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+  textarea{width:100%;min-height:190px;border:0;resize:vertical;padding:16px;font:18px/1.6 var(--indic);background:transparent;color:var(--ink)}
+  .out{min-height:190px;padding:16px;font:19px/1.65 var(--indic);white-space:pre-wrap}
+  .out.placeholder{color:#a79d90;font-size:16px}
+  .out.editing{outline:2px solid var(--gold);outline-offset:-6px;border-radius:10px;background:#fffaf0}
+  .btn{all:unset;cursor:pointer;padding:9px 16px;border-radius:10px;background:var(--accent);color:var(--accent-ink);font-weight:600;font-size:14px}
+  .btn:hover{filter:brightness(1.08)} .btn:disabled{opacity:.55;cursor:wait}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:500}
+  .btn.ghost:hover{background:var(--gold-soft)}
+  .icon{all:unset;cursor:pointer;width:34px;height:34px;display:grid;place-items:center;border-radius:9px;border:1px solid var(--line);background:#fff}
+  .icon:hover{background:var(--gold-soft)}
+  .spacer{flex:1}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px 14px}
+  .chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--gold-soft);color:#7a5a0d;border:1px solid #efdcaa}
+  .chip.neural{background:var(--accent-soft);color:var(--accent);border-color:#ecc6c0}
+  .chip.memory,.chip.dictionary{background:#e4f2e9;color:var(--ok);border-color:#c5e3d0}
+  .alt{border-top:1px dashed var(--line);padding:12px 16px}
+  .alt .lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+  .alt .val{font:18px/1.6 var(--indic)}
+  h2{font-size:15px;margin:26px 0 10px;color:var(--muted);font-weight:600;letter-spacing:.02em}
+  .sim{display:grid;gap:10px}
+  .sim .card{padding:12px 16px;display:grid;grid-template-columns:1fr 1fr auto;gap:14px;align-items:start}
+  .sim .t{font:16px/1.55 var(--indic)}
+  .score{font-size:12px;color:var(--muted);background:#f2ece2;border-radius:8px;padding:2px 8px}
+  .drop{border:2px dashed #d8ccb8;border-radius:var(--radius);padding:34px;text-align:center;cursor:pointer;background:var(--surface);transition:.15s}
+  .drop.hover{border-color:var(--accent);background:var(--accent-soft)}
+  .drop img{max-width:100%;max-height:340px;border-radius:10px;display:block;margin:0 auto}
+  .drop .big{font-size:17px;font-weight:600;margin:6px 0}
+  .lines{padding:6px 16px 14px}
+  .line{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #f1ebe1}
+  .line .t{font:18px/1.5 var(--indic)}
+  .meter{height:6px;background:#efe7da;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--ok)}
+  table{width:100%;border-collapse:collapse}
+  th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600;background:#fbf7f0}
+  td.indic{font:17px/1.5 var(--indic)}
+  .searchbar{display:flex;gap:10px;margin-bottom:14px}
+  .searchbar input{flex:1;font-size:16px;padding:11px 14px}
+  .note{padding:12px 16px;border-radius:12px;background:var(--gold-soft);border:1px solid #efdcaa;color:#6b4f0c;font-size:13.5px;margin-bottom:16px}
+  .toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1d1a16;color:#fff;padding:9px 16px;border-radius:10px;font-size:13.5px;opacity:0;transition:.2s;pointer-events:none}
+  .toast.show{opacity:1}
+  .spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,.5);border-top-color:#fff;border-radius:50%;animation:s .7s linear infinite;vertical-align:-2px;margin-right:6px}
+  @keyframes s{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <div class="logo">ತು</div>
+        <div><h1>Tulu SLM</h1><p>Translate, recognise and transliterate Tulu: ತುಳು · <span class="tg">𑎡𑎻𑎳𑎻</span> · തുളു</p></div>
+      </div>
+      <div class="status" id="status"><span class="pill">Loading…</span></div>
+    </div>
+    <nav>
+      <button class="active" data-tab="translate">Translate</button>
+      <button data-tab="ocr">Text recognition</button>
+      <button data-tab="convert">Script converter</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- TRANSLATE -->
+  <section class="panel active" id="translate">
+    <div class="grid2">
+      <div class="card">
+        <div class="bar">
+          <select id="src">
+            <option value="en">English</option><option value="kn">Kannada</option><option value="tcy_kn">Tulu (Kannada script)</option><option value="tcy_tg">Tulu Lipi (Tigalari)</option>
+          </select>
+          <button class="icon" id="swap" title="Swap languages">⇄</button>
+          <span class="spacer"></span>
+          <span class="muted small" id="count">0 / 3000</span>
+        </div>
+        <textarea id="input" maxlength="3000" placeholder="Type or paste text…  (Tulu can be in Kannada script, Tigalari or Tulu Lipi)"></textarea>
+        <div class="bar" style="border-top:1px solid var(--line);border-bottom:0">
+          <span class="muted small">Ctrl + Enter to translate</span><span class="spacer"></span>
+          <button class="btn" id="go">Translate</button>
+        </div>
+      </div>
+      <div class="card">
+        <div class="bar">
+          <select id="tgt">
+            <option value="en">English</option><option value="kn">Kannada</option><option value="tcy_kn">Tulu (Kannada script)</option><option value="tcy_tg" selected>Tulu Lipi (Tigalari)</option>
+          </select>
+          <span class="spacer"></span>
+          <button class="btn ghost" id="saveFix" style="display:none">Save correction</button>
+          <button class="icon" id="fix" title="Correct this translation">✎</button>
+          <button class="icon" id="copy" title="Copy">⧉</button>
+        </div>
+        <div class="out placeholder" id="output">Translation appears here</div>
+        <div class="chips" id="methods"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- OCR -->
+  <section class="panel" id="ocr">
+    <div class="note">Upload a photo or screenshot of printed Tulu text: <b>Tigalari script</b>, Kannada script or Malayalam-style Tulu Lipi. The recogniser is trained on synthetic renders of your corpus, so it works best on clean printed or on-screen text.</div>
+    <div class="grid2">
+      <div>
+        <label class="drop" id="drop">
+          <input type="file" id="file" accept="image/*" hidden>
+          <div id="dropInner"><div style="font-size:34px">🖼️</div><div class="big">Drop an image here</div><div class="muted small">or click to browse · PNG, JPG · paste with Ctrl+V</div></div>
+        </label>
+      </div>
+      <div class="card">
+        <div class="bar"><b>Recognised text</b><span class="spacer"></span>
+          <button class="btn ghost" id="ocrTranslate" disabled>Translate to English →</button></div>
+        <div class="out placeholder" id="ocrText">Results appear here</div>
+        <div id="ocrAlts"></div>
+        <div class="lines" id="ocrLines"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONVERT -->
+  <section class="panel" id="convert">
+    <div class="note">Type in any box and the other two update. <b>Tigalari</b> is the real Tulu script (Unicode 16, shown with the Mallige Unicode font): conjuncts use the conjoiner, word-final consonants take the looped virama, and short/long e and o share one letter, as in the script itself. <b>Tulu Lipi</b> is the Malayalam-style form used in your dataset.</div>
+    <div class="grid3">
+      <div class="card"><div class="bar"><b>Kannada script</b><span class="spacer"></span><button class="icon" data-copy="cvKn" title="Copy">⧉</button></div>
+        <textarea id="cvKn" placeholder="ಎನ್ನ ಪುದರ್…"></textarea></div>
+      <div class="card"><div class="bar"><b>Tigalari script</b><span class="spacer"></span><button class="icon" data-copy="cvTg" title="Copy">⧉</button></div>
+        <textarea id="cvTg" class="tg" placeholder="𑎋𑎥𑏐𑎥 𑎦𑎻𑎣𑎬𑏏…"></textarea></div>
+      <div class="card"><div class="bar"><b>Tulu Lipi (Malayalam-style)</b><span class="spacer"></span><button class="icon" data-copy="cvLp" title="Copy">⧉</button></div>
+        <textarea id="cvLp" placeholder="എന്ന പുദര്…"></textarea></div>
+    </div>
+  </section>
+
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (url, body) => {
+  const r = await fetch(url, body instanceof FormData ? {method:"POST", body}
+            : body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.detail || "Request failed"); return j;
+};
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),1800); };
+const copy = t => navigator.clipboard.writeText(t).then(()=>toast("Copied"));
+const debounce = (f, ms=250) => { let h; return (...a) => { clearTimeout(h); h=setTimeout(()=>f(...a), ms); }; };
+const LANG = {en:"English", kn:"Kannada", tcy:"Tulu"};
+const altBlock = (label, text, tg) => `<div class="alt"><div class="lbl">${label}</div><div class="val${tg?" tg":""}">${esc(text)}</div></div>`;
+
+// tabs
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button, .panel").forEach(e => e.classList.remove("active"));
+  b.classList.add("active"); $("#"+b.dataset.tab).classList.add("active");
+});
+
+// status
+async function loadStatus(){
+  try{
+    const s = await api("/api/status");
+    const tr = s.translator, oc = s.ocr;
+    $("#status").innerHTML =
+      `<span class="pill"><span class="dot ${tr?"on":""}"></span>Translator ${tr?`ready · loss ${tr.val_loss}`:"memory only"}</span>`+
+      `<span class="pill"><span class="dot ${oc?"on":""}"></span>OCR ${oc?`ready · CER ${(oc.cer*100).toFixed(1)}%`:"not trained"}</span>`;
+  }catch(e){ $("#status").innerHTML = `<span class="pill">Server offline</span>`; }
+}
+loadStatus();
+
+// translate
+const inp = $("#input");
+inp.addEventListener("input", () => $("#count").textContent = `${inp.value.length} / 3000`);
+inp.addEventListener("keydown", e => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)) doTranslate(); });
+// menu value -> API language: both Tulu options are "tcy"; the option only picks the output script
+const apiLang = v => v.startsWith("tcy") ? "tcy" : v;
+$("#src").onchange = () => { if (apiLang($("#src").value)===apiLang($("#tgt").value)) $("#tgt").value = apiLang($("#src").value)==="tcy" ? "en" : "tcy_tg"; };
+$("#tgt").onchange = () => {
+  if (apiLang($("#src").value)===apiLang($("#tgt").value)) $("#src").value = apiLang($("#tgt").value)==="tcy" ? "en" : "tcy_kn";
+  if (inp.value.trim() && lastOut) doTranslate();
+};
+let lastOut = "";
+$("#swap").onclick = () => {
+  const s=$("#src").value; $("#src").value=$("#tgt").value; $("#tgt").value=s;
+  if (lastOut){ inp.value = lastOut; inp.dispatchEvent(new Event("input")); doTranslate(); }
+};
+$("#copy").onclick = () => lastOut && copy(lastOut);
+// corrections: edit the output in place, then save; saved fixes win over dataset and model
+let lastReq = null;
+$("#fix").onclick = () => {
+  if (!lastReq) return toast("Translate something first");
+  const o = $("#output"); o.contentEditable = "true"; o.classList.add("editing"); o.focus();
+  $("#saveFix").style.display = "";
+  toast("Type the correct translation, then Save");
+};
+$("#saveFix").onclick = async () => {
+  const o = $("#output"), fixed = o.innerText.trim();
+  if (!fixed) return toast("Correction is empty");
+  try{
+    await api("/api/correct", {src:lastReq.src, src_text:lastReq.text, tgt:lastReq.tgt, translation:fixed});
+    lastOut = fixed; toast("Saved. It will be used from now on");
+    $("#methods").innerHTML = `<span class="chip memory">Your correction</span>`;
+  }catch(e){ toast(e.message); }
+  o.contentEditable = "false"; o.classList.remove("editing"); $("#saveFix").style.display = "none";
+};
+$("#go").onclick = doTranslate;
+
+async function doTranslate(){
+  const text = inp.value.trim(); if (!text) return;
+  const b = $("#go"); b.disabled = true; b.innerHTML = '<span class="spin"></span>Translating';
+  try{
+    const tgt = $("#tgt").value;
+    const r = await api("/api/translate", {text, src:apiLang($("#src").value), tgt:apiLang(tgt)});
+    if (r.error) throw new Error(r.error);
+    lastOut = tgt === "tcy_tg" ? r.tigalari : tgt === "tcy_kn" ? r.kannada_script : r.translation;
+    const o = $("#output"); o.classList.remove("placeholder"); o.classList.toggle("tg", tgt === "tcy_tg");
+    o.textContent = lastOut || "(no output)";
+    lastReq = {text, src:apiLang($("#src").value), tgt:apiLang(tgt)};
+    $("#output").contentEditable = "false"; $("#output").classList.remove("editing"); $("#saveFix").style.display = "none";
+    const label = m => m==="neural" ? "Neural model" : m==="memory" ? "Exact match in dataset" : m==="dictionary" ? "Dictionary" : m==="your correction" ? "Your correction" : m;
+    $("#methods").innerHTML = [...new Set(r.methods)].map(m => `<span class="chip ${m==="your correction" ? "memory" : m.split(" ")[0]}">${esc(label(m))}</span>`).join("")
+       + (r.pivot ? `<span class="chip">via Tulu</span>` : "");
+  }catch(e){ toast(e.message); }
+  b.disabled = false; b.textContent = "Translate";
+}
+
+// OCR
+const drop = $("#drop"), file = $("#file");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("hover"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("hover"); }));
+drop.addEventListener("drop", e => e.dataTransfer.files[0] && runOCR(e.dataTransfer.files[0]));
+file.onchange = () => file.files[0] && runOCR(file.files[0]);
+document.addEventListener("paste", e => {
+  if (!$("#ocr").classList.contains("active")) return;
+  const f = [...e.clipboardData.files].find(f => f.type.startsWith("image/")); if (f) runOCR(f);
+});
+let ocrKn = "";
+async function runOCR(f){
+  $("#dropInner").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="uploaded image">`;
+  $("#ocrText").className = "out placeholder"; $("#ocrText").textContent = "Recognising…";
+  $("#ocrLines").innerHTML = ""; $("#ocrAlts").innerHTML = "";
+  const fd = new FormData(); fd.append("file", f);
+  try{
+    const r = await api("/api/ocr", fd);
+    if (r.error) { $("#ocrText").textContent = r.error; return; }
+    $("#ocrText").className = "out"; $("#ocrText").textContent = r.text || "(no text found)";
+    ocrKn = r.kannada_script; $("#ocrTranslate").disabled = !r.text;
+    if (r.script === "tigalari") $("#ocrText").classList.add("tg");
+    const alts = [["kannada","Kannada script",r.kannada_script],["tigalari","Tigalari script",r.tigalari],["lipi","Tulu Lipi (Malayalam-style)",r.tulu_lipi]]
+      .filter(a => a[0] !== r.script);
+    if (r.text) $("#ocrAlts").innerHTML = alts.map(a => altBlock(a[1], a[2], a[0]==="tigalari")).join("");
+    $("#ocrLines").innerHTML = (r.lines.length>1 ? r.lines : []).map(l =>
+      `<div class="line"><div class="t${r.script==="tigalari"?" tg":""}">${esc(l.text)}</div><div class="meter" title="confidence ${(l.confidence*100).toFixed(0)}%"><i style="width:${l.confidence*100}%"></i></div></div>`).join("");
+  }catch(e){ $("#ocrText").textContent = e.message; }
+}
+$("#ocrTranslate").onclick = () => {
+  document.querySelector('nav button[data-tab="translate"]').click();
+  $("#src").value = "tcy_kn"; $("#tgt").value = "en"; inp.value = ocrKn; inp.dispatchEvent(new Event("input")); doTranslate();
+};
+
+// converter (server does the Tigalari rules)
+const cvBoxes = {cvKn:"kannada_script", cvTg:"tigalari", cvLp:"tulu_lipi"};
+const runConvert = debounce(async (srcId) => {
+  const text = $("#"+srcId).value;
+  try{
+    const r = await api("/api/convert", {text, to:"all"});
+    for (const [id, key] of Object.entries(cvBoxes)) if (id !== srcId) $("#"+id).value = r[key];
+  }catch(e){ toast(e.message); }
+}, 200);
+Object.keys(cvBoxes).forEach(id => $("#"+id).addEventListener("input", () => runConvert(id)));
+document.querySelectorAll("[data-copy]").forEach(b => b.onclick = () => copy($("#"+b.dataset.copy).value));
+
+</script>
+</body>
+</html>
