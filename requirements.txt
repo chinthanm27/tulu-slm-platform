@@ -2,7 +2,7 @@ torch
 pandas
 openpyxl
 numpy
-opencv-python
+opencv-python-headless
 tokenizers
 rapidfuzz
 uharfbuzz

@@ -2,6 +2,7 @@
 
 Run:  python app.py      then open http://127.0.0.1:8000
 """
+import os
 import threading
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
@@ -10,6 +11,10 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from common import ROOT, detect_script, to_kannada, all_scripts
+
+# TULU_PUBLIC=1 (set in the Dockerfile) locks the site for public hosting:
+# corrections and model reloads are disabled so visitors cannot change anything.
+PUBLIC = os.environ.get("TULU_PUBLIC") == "1"
 
 app = FastAPI(title="Tulu SLM Platform")
 app.mount("/static", StaticFiles(directory=ROOT / "static"), name="static")
@@ -49,6 +54,7 @@ def index():
 def status():
     tr, ocr = services()
     return {
+        "public": PUBLIC,
         "translator": tr.model_info,
         "ocr": ocr.info,
     }
@@ -56,6 +62,8 @@ def status():
 
 @app.post("/api/reload")
 def reload():
+    if PUBLIC:
+        raise HTTPException(403, "disabled on the public site")
     services(reload=True)
     return status()
 
@@ -79,6 +87,8 @@ class CorrectionReq(BaseModel):
 
 @app.post("/api/correct")
 def correct(req: CorrectionReq):
+    if PUBLIC:
+        raise HTTPException(403, "corrections are disabled on the public site")
     if req.src not in ("en", "kn", "tcy") or req.tgt not in ("en", "kn", "tcy") or req.src == req.tgt:
         raise HTTPException(400, "language must be en, kn or tcy")
     if len(req.src_text) > 1000 or len(req.translation) > 1000:
@@ -115,4 +125,4 @@ def convert(req: ConvertReq):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 8000)))
