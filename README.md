@@ -17,6 +17,16 @@ python app.py          # then open http://127.0.0.1:8000   (Windows: double-clic
 ```
 The trained models are in `models/`, so the app works straight after cloning.
 
+## Free public website (GitHub Pages)
+The `docs/` folder is a complete copy of the site that needs no server: the translator and text
+recognition run in the visitor's browser (ONNX Runtime Web), with the same results as `app.py`.
+After retraining, rebuild it:
+```
+python export_onnx.py    # models -> web_models/*.onnx
+python build_site.py     # -> docs/
+```
+To publish: repository Settings → Pages → Deploy from a branch → `main` / `/docs`.
+
 ## The dataset is private
 The training data (`data/`) is **not** in this repository. Without it, the app still translates
 with the trained model and `corrections.csv`, converts scripts and runs OCR. Only the exact-match

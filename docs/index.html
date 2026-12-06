@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tulu · Translate Tulu and discover Tulu Nadu</title>
+<meta name="description" content="Translate English and Kannada to Tulu in Kannada script or Tigalari, read Tulu text from images, and explore the culture of Tulu Nadu.">
+<style>
+  :root{
+    --bg:#faf6ef; --surface:#fffdf9; --ink:#1d1a16; --muted:#6f665b; --line:#ebe2d4;
+    --accent:#9e1b1f; --accent-dark:#6f1215; --accent-soft:#f7e4e1; --gold:#d99a1e; --gold-soft:#fbf0d9;
+    --green:#2f6b4f; --green-soft:#e3f0e8;
+    --radius:16px; --shadow:0 1px 2px rgba(40,30,20,.05),0 10px 30px rgba(40,30,20,.07);
+    --shadow-lift:0 2px 4px rgba(40,30,20,.06),0 18px 40px rgba(40,30,20,.12);
+    --ease:cubic-bezier(.2,.7,.2,1);
+    --indic:"Nirmala UI","Noto Sans Kannada","Noto Sans Malayalam","Tunga","Kartika","Mallige Tigalari",sans-serif;
+  }
+  @font-face{font-family:"Mallige Tigalari";src:url("fonts/Mallige_Unicode.ttf") format("truetype");unicode-range:U+11380-113FF;font-display:swap}
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15.5px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent)}
+  .tg{font-family:"Mallige Tigalari",var(--indic)}
+  .indic{font-family:var(--indic)}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+  /* ---------- header ---------- */
+  header.site{position:sticky;top:0;z-index:20;background:rgba(250,246,239,.82);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid rgba(235,226,212,.8)}
+  .bar-top{display:flex;align-items:center;gap:22px;height:66px}
+  .brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--ink);cursor:pointer;flex:none}
+  .logo{min-width:40px;height:40px;padding:0 10px;border-radius:12px;background:linear-gradient(140deg,var(--accent),#c4501c);color:#fff;display:grid;place-items:center;font:700 17px/1 var(--indic);box-shadow:0 4px 12px rgba(158,27,31,.3)}
+  .brand b{font-size:17.5px;letter-spacing:.2px}
+  .brand small{display:block;color:var(--muted);font-size:12px;margin-top:-2px}
+  nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{all:unset;cursor:pointer;padding:8px 14px;border-radius:999px;color:var(--muted);font-weight:550;font-size:14.5px;white-space:nowrap;transition:background .25s var(--ease),color .25s var(--ease)}
+  nav.tabs button:hover{color:var(--ink);background:rgba(0,0,0,.04)}
+  nav.tabs button.active{background:var(--ink);color:#fff}
+  nav.tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .status{display:flex;gap:6px;flex:none}
+  .pill{font-size:11.5px;padding:4px 9px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;background:#e0b94f;vertical-align:1px}
+  .dot.on{background:#3fb56f}
+  @media (max-width:900px){.status{display:none}.bar-top{gap:12px}.brand small{display:none}}
+
+  /* ---------- panels ---------- */
+  main{padding:30px 0 70px;min-height:70vh}
+  .panel{display:none}
+  .panel.active{display:block;animation:fadeUp .45s var(--ease)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+  h1,h2,h3{line-height:1.25;margin:0}
+  .section-title{font-size:24px;margin:46px 0 6px;letter-spacing:-.2px}
+  .section-sub{color:var(--muted);margin:0 0 20px;max-width:720px}
+  .btn{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:11px 20px;border-radius:999px;background:var(--accent);color:#fff;font-weight:600;font-size:14.5px;transition:transform .2s var(--ease),box-shadow .2s var(--ease),background .2s}
+  .btn:hover{background:var(--accent-dark);transform:translateY(-1px);box-shadow:0 8px 20px rgba(158,27,31,.25)}
+  .btn.light{background:rgba(255,255,255,.95);color:var(--ink)}
+  .btn.light:hover{background:#fff;box-shadow:0 8px 20px rgba(0,0,0,.2)}
+  .btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);padding:8px 14px;font-weight:550}
+  .btn.ghost:hover{background:var(--gold-soft);box-shadow:none}
+  .btn:disabled,.btn[disabled]{opacity:.5;pointer-events:none}
+  .btn:focus-visible,.icon:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .icon{all:unset;cursor:pointer;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;color:var(--muted);font-size:17px;transition:background .2s,color .2s,transform .3s var(--ease)}
+  .icon:hover{background:rgba(0,0,0,.05);color:var(--ink)}
+  .muted{color:var(--muted)} .small{font-size:12.5px}
+  .note{padding:13px 17px;border-radius:12px;background:var(--gold-soft);border:1px solid #f0dfb5;color:#6b4f0c;font-size:14px;margin-bottom:18px}
+
+  /* ---------- home ---------- */
+  .hero{position:relative;border-radius:24px;overflow:hidden;min-height:440px;display:flex;align-items:flex-end;color:#fff;box-shadow:var(--shadow-lift)}
+  @keyframes heroZoom{to{transform:scale(1)}}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,10,5,.05) 0%,rgba(20,10,5,.35) 45%,rgba(25,10,5,.86) 100%)}
+  .hero .in{position:relative;z-index:1;padding:44px 44px 40px;max-width:760px}
+  .hero .greet{font:700 50px/1.15 var(--indic);margin:0 0 4px;letter-spacing:.3px}
+  .hero .greet .tg{font-size:.82em;opacity:.92}
+  .hero h1{font-size:23px;font-weight:600;margin:6px 0 10px}
+  .hero p{margin:0 0 22px;opacity:.9;font-size:16px}
+  .hero .cta{display:flex;gap:10px;flex-wrap:wrap}
+  .hero .credit{position:absolute;right:14px;bottom:10px;z-index:1;font-size:11px;opacity:.7}
+  @media (max-width:700px){.hero .in{padding:28px 22px}.hero .greet{font-size:36px}.hero{min-height:400px}}
+  .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px}
+  .fact{padding:18px 18px 16px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+  .fact:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .fact .k{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .fact .v{font-size:21px;font-weight:700;margin:4px 0 2px}
+  .fact .d{font-size:13.5px;color:var(--muted)}
+  .features{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+  .feature{padding:22px;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease),border-color .25s}
+  .feature:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift);border-color:#e2cfae}
+  .feature .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:21px;margin-bottom:12px}
+  .feature h3{font-size:17px;margin-bottom:6px}
+  .feature p{margin:0;color:var(--muted);font-size:14.5px}
+  .feature .go{margin-top:12px;color:var(--accent);font-weight:600;font-size:14px}
+
+  /* ---------- translator (Google Translate style) ---------- */
+  .tr-card{overflow:hidden}
+  .lang-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;border-bottom:1px solid var(--line)}
+  .lang-tabs{display:flex;overflow-x:auto;scrollbar-width:none}
+  .lang-tabs::-webkit-scrollbar{display:none}
+  .lang-tabs button{all:unset;cursor:pointer;padding:15px 16px 13px;font-size:14.5px;font-weight:550;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent;transition:color .2s,border-color .25s var(--ease),background .2s}
+  .lang-tabs button:hover{background:rgba(0,0,0,.03);color:var(--ink)}
+  .lang-tabs button.active{color:var(--accent);border-bottom-color:var(--accent)}
+  .lang-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+  #swap.spin{transform:rotate(180deg)}
+  .panes{display:grid;grid-template-columns:1fr 1fr}
+  .pane{position:relative;min-height:250px;display:flex;flex-direction:column}
+  .pane+.pane{border-left:1px solid var(--line);background:#fbf8f2}
+  .tr-card .pane textarea{flex:1;width:100%;min-height:200px;border:0;resize:none !important;padding:20px 52px 10px 22px;font:22px/1.5 var(--indic);background:transparent;color:var(--ink);outline:none}
+  .pane .out{flex:1;padding:20px 22px 10px;font:22px/1.55 var(--indic);white-space:pre-wrap;word-break:break-word;transition:opacity .25s}
+  .pane .out.tg{font-size:25px;line-height:1.75}
+  .pane .out.placeholder{color:#b3a898}
+  .pane .out.loading{opacity:.45}
+  .pane .out.editing{outline:2px solid var(--gold);outline-offset:-8px;border-radius:12px;background:#fffaf0}
+  .pane-foot{display:flex;align-items:center;gap:6px;padding:8px 12px 10px 18px;min-height:52px}
+  .pane-foot .spacer{flex:1}
+  #clear{position:absolute;top:12px;right:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+  #clear.show{opacity:1;pointer-events:auto}
+  .chip{font-size:12px;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:#7a5a0d;border:1px solid #f0dfb5;animation:fadeUp .3s var(--ease)}
+  .chip.good{background:var(--green-soft);color:var(--green);border-color:#c6e0d0}
+  .chip.neural{background:var(--accent-soft);color:var(--accent);border-color:#efc9c3}
+  .bar-loading{position:absolute;left:0;right:0;top:0;height:3px;overflow:hidden;opacity:0;transition:opacity .2s}
+  .bar-loading.on{opacity:1}
+  .bar-loading::before{content:"";position:absolute;inset:0;width:40%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:slide 1s linear infinite}
+  @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
+  .try{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
+  .try button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+  .try button:hover{background:var(--gold-soft);border-color:#ecd7a6;transform:translateY(-1px)}
+  @media (max-width:760px){
+    .lang-row{grid-template-columns:1fr;}
+    .lang-row #swap{justify-self:center;margin:2px 0}
+    .panes{grid-template-columns:1fr}
+    .pane+.pane{border-left:0;border-top:1px solid var(--line)}
+    .pane textarea,.pane .out{font-size:19px}
+  }
+
+  /* ---------- OCR + converter ---------- */
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media (max-width:1000px){.grid3{grid-template-columns:1fr}}
+  @media (max-width:860px){.grid2{grid-template-columns:1fr}}
+  .head{display:flex;align-items:center;gap:10px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .head .spacer{flex:1}
+  .card textarea{width:100%;min-height:200px;border:0;resize:vertical;padding:16px 18px;font:19px/1.6 var(--indic);background:transparent;color:var(--ink);outline:none}
+  .card textarea.tg{font-size:22px;line-height:1.8}
+  .ocr-out{min-height:150px;padding:16px 18px;font:20px/1.6 var(--indic);white-space:pre-wrap}
+  .ocr-out.tg{font-size:23px;line-height:1.8}
+  .ocr-out.placeholder{color:#b3a898;font-size:16px}
+  .alt{border-top:1px dashed var(--line);padding:12px 18px}
+  .alt .lbl{font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:3px}
+  .alt .val{font:18px/1.6 var(--indic)}
+  .alt .val.tg{font-size:21px;line-height:1.8}
+  .drop{display:block;border:2px dashed #dccfb9;border-radius:var(--radius);padding:40px 24px;text-align:center;cursor:pointer;background:var(--surface);transition:border-color .2s,background .2s,transform .2s var(--ease)}
+  .drop:hover{border-color:#cdb68f}
+  .drop.hover{border-color:var(--accent);background:var(--accent-soft);transform:scale(1.01)}
+  .drop img{max-width:100%;max-height:360px;border-radius:12px;display:block;margin:0 auto}
+  .drop .big{font-size:17px;font-weight:600;margin:8px 0 2px}
+  .lines{padding:4px 18px 14px}
+  .line{display:grid;grid-template-columns:1fr 90px;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #f1ebe1}
+  .line .t{font:18px/1.5 var(--indic)}
+  .meter{height:6px;background:#efe7da;border-radius:6px;overflow:hidden}
+  .meter i{display:block;height:100%;background:var(--green);transition:width .6s var(--ease)}
+
+  /* ---------- Tulu Nadu ---------- */
+  .intro{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center}
+  .intro h2{font-size:32px;letter-spacing:-.4px;margin-bottom:10px}
+  .intro h2 .tg{font-size:.85em;color:var(--accent)}
+  .intro p{color:#3d362e;margin:0 0 12px;font-size:16px}
+  .intro .ph{border-radius:20px;overflow:hidden;box-shadow:var(--shadow-lift);aspect-ratio:4/3}
+  .intro .ph img{width:100%;height:100%;object-fit:cover}
+  @media (max-width:860px){.intro{grid-template-columns:1fr}}
+  .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+  .tile{overflow:hidden;display:flex;flex-direction:column;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+  .tile:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+  .tile .ph{aspect-ratio:4/3;overflow:hidden;background:#eee3d2}
+  .tile .ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
+  .tile:hover .ph img{transform:scale(1.06)}
+  .tile .body{padding:15px 18px 17px}
+  .tile h3{font-size:17.5px;margin-bottom:2px}
+  .tile .local{font:14px/1.5 var(--indic);color:var(--accent);margin-bottom:6px}
+  .tile .local .tg{font-size:15px}
+  .tile p{margin:0;color:var(--muted);font-size:14.3px}
+  .tile.name-only{justify-content:center;align-items:center;text-align:center;min-height:200px;background:linear-gradient(150deg,#fff9ee,#f8ead2);border-color:#efdcb8}
+  .tile.name-only h3{font-size:22px}
+  .tile.name-only .local{font-size:20px;margin:6px 0 0}
+  .tile.name-only .local .tg{font-size:22px}
+  .text-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:16px}
+  .text-list .card{padding:16px 18px;transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+  .text-list .card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lift)}
+  .text-list h4{margin:0 0 4px;font-size:15.5px}
+  .text-list p{margin:0;color:var(--muted);font-size:14px}
+  .phrases{overflow:hidden}
+  .phrase{display:grid;grid-template-columns:1.1fr 1.1fr 1fr auto;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);transition:background .2s}
+  .phrase:last-child{border-bottom:0}
+  .phrase:hover{background:#fdf8ef}
+  .phrase .kn{font:19px/1.4 var(--indic)}
+  .phrase .tgx{font-size:21px;line-height:1.6}
+  .phrase .en{color:var(--muted)}
+  @media (max-width:700px){.phrase{grid-template-columns:1fr 1fr}.phrase .en{grid-column:1}}
+
+  footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:13px}
+  footer details summary{cursor:pointer;color:var(--ink);font-weight:550}
+  footer ul{margin:10px 0 0;padding-left:18px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,12px);background:#1d1a16;color:#fff;padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .25s,transform .25s var(--ease);pointer-events:none;z-index:50}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ================= animations ================= */
+  /* opening splash */
+  #splash{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 40%,#8c1a1d 0%,#5a0f12 55%,#2b0809 100%);color:#fff;
+    transition:opacity .8s var(--ease),visibility .8s,transform .8s var(--ease)}
+  #splash.hide{opacity:0;visibility:hidden;transform:scale(1.04)}
+  #splash .core{text-align:center;position:relative;z-index:2;padding:0 20px}
+  #splash .mark{width:96px;height:96px;margin:0 auto 22px;border-radius:26px;display:grid;place-items:center;
+    font:700 46px/1 var(--indic);background:linear-gradient(140deg,#f3b53c,#d9661e);color:#5a0f12;
+    box-shadow:0 0 0 0 rgba(243,181,60,.6);animation:pop .9s var(--ease) both,pulse 2.2s 1s ease-out infinite}
+  #splash .kn{font:700 64px/1.15 var(--indic);letter-spacing:1px;overflow:hidden}
+  #splash .kn span{display:inline-block;opacity:0;transform:translateY(60%) rotate(4deg);animation:rise .7s var(--ease) forwards}
+  #splash .tgl{font:400 46px/1.6 "Mallige Tigalari",var(--indic);color:#f6cf7a;opacity:0;filter:blur(8px);animation:unblur 1s .95s var(--ease) forwards}
+  #splash .line{width:0;height:2px;margin:16px auto;background:linear-gradient(90deg,transparent,#f3b53c,transparent);animation:grow 1s 1.3s var(--ease) forwards}
+  #splash .say{font:600 22px/1.4 var(--indic);opacity:0;transform:translateY(12px);animation:fadeIn .8s 1.6s var(--ease) forwards}
+  #splash .say small{display:block;font:400 15px/1.6 "Segoe UI",system-ui,sans-serif;opacity:.8;letter-spacing:.18em;text-transform:uppercase;margin-top:6px}
+  #splash .skip{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font-size:12px;opacity:.55;letter-spacing:.1em;z-index:2}
+  #splash .float{position:absolute;top:0;font:400 34px/1 "Mallige Tigalari",var(--indic);color:rgba(246,207,122,.13);animation:drift linear infinite;z-index:1}
+  @keyframes pop{0%{opacity:0;transform:scale(.4) rotate(-12deg)}70%{transform:scale(1.08) rotate(2deg)}100%{opacity:1;transform:none}}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(243,181,60,.55)}100%{box-shadow:0 0 0 28px rgba(243,181,60,0)}}
+  @keyframes rise{to{opacity:1;transform:none}}
+  @keyframes unblur{to{opacity:1;filter:none}}
+  @keyframes grow{to{width:min(320px,70vw)}}
+  @keyframes fadeIn{to{opacity:1;transform:none}}
+  @keyframes drift{from{transform:translateY(110vh) rotate(0)}to{transform:translateY(-20vh) rotate(25deg)}}
+  @media (max-width:600px){#splash .kn{font-size:44px}#splash .tgl{font-size:34px}}
+
+  /* hero slideshow (slow zoom + crossfade) */
+  .hero .slides{position:absolute;inset:0}
+  .hero .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.12);
+    transition:opacity 1.6s ease,transform 7.5s linear}
+  .hero .slides img.on{opacity:1;transform:scale(1)}
+  .hero .in > *{opacity:0;transform:translateY(18px);animation:fadeIn .8s var(--ease) forwards}
+  body.splashing .hero .in > *{animation-play-state:paused}
+  .hero .in > *:nth-child(1){animation-delay:.15s}.hero .in > *:nth-child(2){animation-delay:.3s}
+  .hero .in > *:nth-child(3){animation-delay:.45s}.hero .in > *:nth-child(4){animation-delay:.6s}
+  .hero .dots{position:absolute;left:44px;bottom:16px;z-index:1;display:flex;gap:7px}
+  .hero .dots i{width:8px;height:8px;border-radius:999px;background:rgba(255,255,255,.45);transition:width .4s var(--ease),background .4s}
+  .hero .dots i.on{width:26px;background:#fff}
+  @media (max-width:700px){.hero .dots{left:22px}}
+
+  /* scrolling photo strip */
+  .strip{position:relative;overflow:hidden;margin:0 -24px;padding:6px 0;
+    -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+  .strip .track{display:flex;gap:16px;width:max-content;animation:marquee 80s linear infinite}
+  .strip:hover .track{animation-play-state:paused}
+  .strip figure{margin:0;width:300px;height:210px;border-radius:18px;overflow:hidden;position:relative;flex:none;box-shadow:var(--shadow);cursor:pointer}
+  .strip figure img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+  .strip figure:hover img{transform:scale(1.08)}
+  .strip figcaption{position:absolute;left:0;right:0;bottom:0;padding:26px 14px 11px;color:#fff;font-weight:600;font-size:14.5px;
+    background:linear-gradient(transparent,rgba(0,0,0,.7));transform:translateY(4px);transition:transform .4s var(--ease)}
+  .strip figure:hover figcaption{transform:none}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* reveal on scroll */
+  .reveal{opacity:0;transform:translateY(26px) scale(.985);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .reveal.shown{opacity:1;transform:none}
+  .tile.reveal .ph img{transform:scale(1.15);transition:transform 1.4s var(--ease)}
+  .tile.reveal.shown .ph img{transform:scale(1)}
+  .tile.reveal.shown:hover .ph img{transform:scale(1.06)}
+  .section-title.reveal::after{content:"";display:block;width:0;height:3px;margin-top:8px;border-radius:3px;background:var(--gold);transition:width 1s .3s var(--ease)}
+  .section-title.reveal.shown::after{width:54px}
+
+  /* translator output appears softly */
+  .pane .out.pop{animation:outIn .45s var(--ease)}
+  @keyframes outIn{from{opacity:0;transform:translateY(6px);filter:blur(3px)}to{opacity:1;transform:none;filter:none}}
+  .logo{transition:transform .5s var(--ease)}
+  .brand:hover .logo{transform:rotate(-8deg) scale(1.06)}
+
+  /* ================= Tulu Nadu page ================= */
+  .nadu-banner{position:relative;height:460px;border-radius:24px;overflow:hidden;color:#fff;display:flex;align-items:flex-end;box-shadow:var(--shadow-lift)}
+  .nadu-banner img{position:absolute;left:0;top:-12%;width:100%;height:124%;object-fit:cover;transform:translate3d(0,var(--py,0px),0) scale(1.02);will-change:transform}
+  .nadu-banner::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(30,10,5,.1),rgba(30,10,5,.25) 40%,rgba(40,10,5,.85))}
+  .nadu-banner .in{position:relative;z-index:2;padding:40px 44px}
+  .nadu-banner .eyebrow{font-size:12px;letter-spacing:.3em;text-transform:uppercase;opacity:0;animation:fadeIn .7s .05s var(--ease) forwards;transform:translateY(8px)}
+  .nadu-banner h1{font-size:64px;letter-spacing:-1px;margin:4px 0 2px;overflow:hidden;line-height:1.1}
+  .rise span{display:inline-block;opacity:0;transform:translateY(70%);animation:rise .8s var(--ease) forwards}
+  .nadu-banner .tgline{font:500 26px/1.5 var(--indic);color:#f6cf7a;opacity:0;filter:blur(6px);animation:unblur 1s .6s var(--ease) forwards}
+  .nadu-banner .tgline .tg{font-size:30px}
+  .nadu-banner p{margin:6px 0 0;font-size:17px;opacity:0;transform:translateY(10px);animation:fadeIn .8s .9s var(--ease) forwards}
+  .nadu-banner .float{position:absolute;top:0;z-index:1;font-family:"Mallige Tigalari",var(--indic);color:rgba(255,236,190,.22);animation:driftB linear infinite;pointer-events:none}
+  @keyframes driftB{from{transform:translateY(500px) rotate(0)}to{transform:translateY(-80px) rotate(20deg)}}
+  @media (max-width:700px){.nadu-banner{height:380px}.nadu-banner h1{font-size:44px}.nadu-banner .in{padding:26px 22px}}
+  .intro-text{max-width:860px;margin:30px 0 8px}
+  .intro-text p{font-size:17px;color:#3d362e;margin:0 0 12px}
+  .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:18px}
+  .glance .g{padding:20px;text-align:center;transition:transform .3s var(--ease),box-shadow .3s var(--ease)}
+  .glance .g:hover{transform:translateY(-4px);box-shadow:var(--shadow-lift)}
+  .glance .n{font-size:38px;font-weight:800;color:var(--accent);line-height:1.2}
+  .glance .n.tg{font-weight:400}
+  .glance .l{font-weight:650;margin-top:2px}
+  .glance .d{font-size:13px;color:var(--muted)}
+
+  /* festival calendar */
+  .cal{padding:16px 20px 20px;overflow-x:auto}
+  .cal-row{display:grid;grid-template-columns:190px repeat(12,minmax(0,1fr));align-items:center;min-height:40px;min-width:640px;border-bottom:1px dashed #f0e8da}
+  .cal-row:last-child{border-bottom:0}
+  .cal-row.cal-head{min-height:30px;font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;border-bottom:1px solid var(--line)}
+  .cal-row.cal-head span{text-align:center}
+  .cal-row .lab{grid-column:1;grid-row:1;font-size:14px;font-weight:600;padding-right:10px}
+  .cal-row .lab .muted{font-weight:400;font-size:13px}
+  .cal .seg{grid-row:1;height:22px;border-radius:8px;margin:0 2px;transform:scaleX(0);transform-origin:left;transition:transform 1.1s var(--ease)}
+  .cal.shown .seg{transform:scaleX(1)}
+  .cal .c1{background:linear-gradient(90deg,#d99a1e,#e8b955)} .cal .c2{background:linear-gradient(90deg,#5a8fb8,#86b2d4)}
+  .cal .c3{background:linear-gradient(90deg,#3f7d5e,#6ea98a)} .cal .c4{background:repeating-linear-gradient(115deg,#e2a02a 0 10px,#2b1d10 10px 15px)}
+  .cal .c5{background:linear-gradient(90deg,#c4501c,#e8834a)} .cal .c6{background:linear-gradient(90deg,#9e1b1f,#c9473f)}
+
+  /* timeline */
+  .timeline{position:relative;padding:6px 0 0 40px}
+  .timeline::before,.timeline .fill{content:"";position:absolute;left:13px;top:10px;width:3px;border-radius:3px}
+  .timeline::before{bottom:20px;background:var(--line)}
+  .timeline .fill{height:var(--fill,0%);max-height:calc(100% - 30px);background:linear-gradient(var(--gold),var(--accent));transition:height .15s linear}
+  .tl-item{position:relative;padding:0 0 24px;max-width:760px}
+  .tl-item::before{content:"";position:absolute;left:-33px;top:6px;width:13px;height:13px;border-radius:50%;background:var(--surface);border:3px solid #d8cbb5;transition:background .4s,border-color .4s,transform .4s var(--ease)}
+  .tl-item.shown::before{background:var(--gold);border-color:var(--accent);transform:scale(1.15)}
+  .tl-item .yr{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.04em}
+  .tl-item h4{margin:2px 0 3px;font-size:17px}
+  .tl-item p{margin:0;color:var(--muted)}
+  .reveal.tl-item{transform:translateX(-24px)}
+  .reveal.tl-item.shown{transform:none}
+
+  /* tilt on photo tiles */
+  .gallery{perspective:1100px}
+  .tile.reveal.shown:hover,.tile:hover{transform:translateY(-6px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));box-shadow:var(--shadow-lift)}
+  .tile .ph{cursor:zoom-in}
+  .tile.name-only .ph{cursor:default}
+
+  /* lightbox */
+  #lightbox{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:rgba(18,9,5,.88);backdrop-filter:blur(6px);opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility .35s}
+  #lightbox.open{opacity:1;visibility:visible}
+  #lightbox figure{margin:0;text-align:center;transform:scale(.88) translateY(20px);transition:transform .5s var(--ease)}
+  #lightbox.open figure{transform:none}
+  #lightbox img{max-width:92vw;max-height:78vh;border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+  #lightbox figcaption{color:#f3e9da;margin-top:12px;font-size:15px}
+  #lightbox figcaption small{display:block;opacity:.65;font-size:12px;margin-top:2px}
+  #lightbox .lb-x{position:absolute;top:18px;right:18px;color:#fff;background:rgba(255,255,255,.12)}
+
+  /* scroll progress, header, ripple */
+  #progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:40;transform-origin:left;transform:scaleX(var(--p,0));background:linear-gradient(90deg,var(--gold),var(--accent));pointer-events:none}
+  header.site{transition:box-shadow .3s,background .3s}
+  header.site.scrolled{box-shadow:0 6px 24px rgba(40,30,20,.08);background:rgba(250,246,239,.93)}
+  .bar-top{transition:height .3s var(--ease)}
+  header.site.scrolled .bar-top{height:58px}
+  .btn{position:relative;overflow:hidden}
+  .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:ripple .65s ease-out forwards;pointer-events:none}
+  .btn.light .ripple,.btn.ghost .ripple{background:rgba(158,27,31,.18)}
+  @keyframes ripple{to{transform:scale(4);opacity:0}}
+  .panel.active{animation:pageIn .55s var(--ease)}
+  @keyframes pageIn{from{opacity:0;transform:translateY(16px) scale(.995)}to{opacity:1;transform:none}}
+
+  /* ================= Parashurama scene ================= */
+  .pk{display:grid;grid-template-columns:1.25fr 1fr;overflow:hidden}
+  @media (max-width:860px){.pk{grid-template-columns:1fr}}
+  .pk-text{padding:26px 28px;align-self:center}
+  .pk-text p{margin:0 0 12px;color:#3d362e;font-size:15.5px}
+  .pk-scene{position:relative;min-height:300px;overflow:hidden;background:linear-gradient(#ffd9a0,#ffeccc 45%,#fdf6ea)}
+  .pk-sun{position:absolute;left:12%;top:12%;width:54px;height:54px;border-radius:50%;background:radial-gradient(#fff6c8,#ffc75a 60%,rgba(255,199,90,0) 72%);animation:sunGlow 4s ease-in-out infinite alternate}
+  @keyframes sunGlow{to{transform:scale(1.15)}}
+  .pk-ghats{position:absolute;right:0;bottom:0;width:36%;height:88%;background:linear-gradient(160deg,#4f8a55,#2a5a37);
+    clip-path:polygon(0 100%,8% 62%,20% 70%,34% 34%,46% 50%,60% 14%,74% 38%,86% 22%,100% 40%,100% 100%)}
+  .pk-land{position:absolute;left:0;bottom:0;width:66%;height:42%;background:linear-gradient(#7fb069,#5d9150 55%,#e9d3a0 56%,#e9d3a0 64%,#5d9150 65%)}
+  .pk-label{position:absolute;left:36%;top:30%;font:700 17px/1.3 var(--indic);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);opacity:0;transform:translateY(8px);transition:opacity .8s 2.8s,transform .8s 2.8s}
+  .pk-label .tg{font-weight:400}
+  .palm{position:absolute;bottom:58%;width:4px;height:34px;background:#6b4b2a;border-radius:2px;opacity:0;transition:opacity .6s 3s;transform-origin:bottom}
+  .palm::before{content:"";position:absolute;left:-14px;top:-10px;width:32px;height:16px;border-radius:50% 50% 0 0;background:radial-gradient(circle at 50% 100%,#2f6b3a 40%,transparent 41%) ,radial-gradient(ellipse at 20% 80%,#3d8a48 45%,transparent 46%),radial-gradient(ellipse at 80% 80%,#3d8a48 45%,transparent 46%)}
+  .pk-sea{position:absolute;left:0;bottom:0;width:66%;height:58%;overflow:hidden;
+    background:linear-gradient(#3b8fc0,#1f6e9c);border-top-right-radius:40% 30px;transition:width 1.8s cubic-bezier(.5,0,.2,1) 1.5s}
+  .pk-sea::before{content:"";position:absolute;inset:-20px -60px 0 0;opacity:.35;
+    background:repeating-radial-gradient(ellipse 30px 8px at 0 0,transparent 0 6px,#fff 6px 7px,transparent 7px 14px);background-size:60px 26px;animation:waves 6s linear infinite}
+  @keyframes waves{to{background-position:120px 0}}
+  .pk-tag{position:absolute;left:12px;top:12px;font:600 12.5px/1 var(--indic);color:rgba(255,255,255,.85)}
+  .pk-ghats .pk-tag{left:auto;right:12px;top:auto;bottom:12px}
+  .pk-axe{position:absolute;left:84%;top:16%;width:46px;height:46px;opacity:0}
+  .pk-splash{position:absolute;left:31%;top:62%;width:16px;height:16px;margin:-8px;border-radius:50%;border:3px solid #fff;opacity:0}
+  .pk-scene.play .pk-axe{animation:axeFly 1.5s cubic-bezier(.45,.05,.6,1) forwards}
+  .pk-scene.play .pk-splash{animation:splash 1s 1.45s ease-out forwards}
+  .pk-scene.play .pk-sea{width:20%}
+  .pk-scene.play .pk-label,.pk-scene.play .palm{opacity:1;transform:none}
+  @keyframes axeFly{
+    0%{left:80%;top:14%;opacity:0;transform:rotate(0) scale(.7)}
+    8%{opacity:1}
+    45%{left:58%;top:-4%;transform:rotate(520deg) scale(1)}
+    100%{left:28%;top:52%;opacity:1;transform:rotate(1100deg) scale(.9)}}
+  @keyframes splash{0%{opacity:.95;transform:scale(.3)}100%{opacity:0;transform:scale(7)}}
+
+  /* Tulu reading card */
+  .tulu-read{padding:8px 0 6px}
+  .seg-tabs{display:inline-flex;gap:4px;margin:12px 20px 4px;padding:4px;border-radius:999px;background:#f3ece0}
+  .seg-tabs button{all:unset;cursor:pointer;padding:7px 15px;border-radius:999px;font-size:14px;font-weight:550;color:var(--muted);transition:background .25s,color .25s,box-shadow .25s}
+  .seg-tabs button.active{background:#fff;color:var(--accent);box-shadow:0 2px 8px rgba(40,30,20,.1)}
+  .read{display:none;padding:10px 26px 14px;max-width:900px}
+  .read.active{display:block}
+  .read p{margin:0 0 14px;opacity:0;transform:translateY(10px);animation:fadeIn .7s var(--ease) forwards}
+  .read p:nth-child(2){animation-delay:.12s}.read p:nth-child(3){animation-delay:.24s}.read p:nth-child(4){animation-delay:.36s}
+  .read.kn p{font:19px/1.85 var(--indic)}
+  .read.tg p{font:23px/2 "Mallige Tigalari",var(--indic)}
+  .read.en p{font-size:16.5px;color:#3d362e}
+  .read p:last-child{font-weight:700;color:var(--accent)}
+  @media (prefers-reduced-motion:reduce){.read p{opacity:1!important;transform:none!important}.pk-sea{width:20%!important}.pk-label,.palm{opacity:1!important;transform:none!important}.pk-axe{display:none}}
+  @media (prefers-reduced-motion:reduce){.cal .seg{transform:none!important}.timeline .fill{height:calc(100% - 30px)!important}.tl-item::before{background:var(--gold);border-color:var(--accent)}.hero .in > *,.rise span,.nadu-banner .eyebrow,.nadu-banner .tgline,.nadu-banner p{opacity:1!important;transform:none!important;filter:none!important}.nadu-banner .float{display:none}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <span class="float" style="left:6%;font-size:30px;animation-duration:14s;animation-delay:-3s">𑎡𑎻𑎳𑎻</span><span class="float" style="left:18%;font-size:46px;animation-duration:18s;animation-delay:-9s">𑎒</span><span class="float" style="left:31%;font-size:26px;animation-duration:12s;animation-delay:-1s">𑎱𑏇𑎭𑏐𑎪𑏂𑎭𑎻</span><span class="float" style="left:47%;font-size:38px;animation-duration:16s;animation-delay:-6s">𑎡𑎻</span><span class="float" style="left:62%;font-size:28px;animation-duration:13s;animation-delay:-4s">𑎦𑎹𑎭𑎹</span><span class="float" style="left:76%;font-size:44px;animation-duration:19s;animation-delay:-11s">𑎥𑎸𑎞𑏎</span><span class="float" style="left:88%;font-size:30px;animation-duration:15s;animation-delay:-2s">𑎫𑎒𑏐𑎰𑎔𑎸𑎥</span>
+  <div class="core">
+    <div class="kn"><span style="animation-delay:0.35s">ಸೊ</span><span style="animation-delay:0.44s">ಲ್ಮೆ</span><span style="animation-delay:0.53s">ಲು</span></div>
+    <div class="tgl">𑎱𑏇𑎭𑏐𑎪𑏂𑎭𑎻</div>
+    <div class="line"></div>
+    <div class="say">ಜೈ ತುಳುನಾಡ್ · <span class="tg">𑎙𑏅 𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑏎</span><small>Welcome to Tulu Nadu</small></div>
+  </div>
+  <div class="skip">CLICK TO SKIP</div>
+</div>
+<header class="site">
+  <div class="wrap bar-top">
+    <a class="brand" data-goto="home" aria-label="Tulu home">
+      <span class="logo">ತುಳು</span>
+      <span><b>Tulu</b><small><span class="tg">𑎡𑎻𑎳𑎻</span> · Tulu Nadu</small></span>
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <button data-tab="home" class="active">Home</button>
+      <button data-tab="translate">Translate</button>
+      <button data-tab="ocr">Text recognition</button>
+      <button data-tab="convert">Script converter</button>
+      <button data-tab="nadu">Tulu Nadu</button>
+    </nav>
+    <div class="status" id="status"></div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- ======================= HOME ======================= -->
+  <section class="panel active" id="p-home">
+    <div class="hero">
+      <div class="slides" id="slides">
+        <img src="static/img/kambala.jpg" alt="Kambala buffalo race at Pilikula" data-file="kambala.jpg" class="on">
+        <img src="static/img/yakshagana.jpg" alt="Yakshagana performer on stage" data-file="yakshagana.jpg" loading="lazy">
+        <img src="static/img/pili-vesha.jpg" alt="Pili Vesha tiger dancers" data-file="pili-vesha.jpg" loading="lazy">
+        <img src="static/img/udupi-krishna-matha.jpg" alt="Udupi Sri Krishna Matha" data-file="udupi-krishna-matha.jpg" loading="lazy">
+        <img src="static/img/st-marys-island.jpg" alt="Rocks of St. Mary's Island" data-file="st-marys-island.jpg" loading="lazy">
+        <img src="static/img/panambur-beach.jpg" alt="Panambur Beach at dusk" data-file="panambur-beach.jpg" loading="lazy">
+        <img src="static/img/karkala.jpg" alt="Bahubali statue at Karkala" data-file="karkala.jpg" loading="lazy">
+        <img src="static/img/malpe-beach.jpg" alt="Sunrise at Malpe" data-file="malpe-beach.jpg" loading="lazy">
+      </div>
+      <div class="in">
+        <div class="greet">ಸೊಲ್ಮೆಲು <span class="tg">𑎱𑏇𑎭𑏐𑎪𑏂𑎭𑎻</span></div>
+        <h1>Welcome to Tulu, the language of Tulu Nadu</h1>
+        <p>Translate English and Kannada into Tulu, written in Kannada script or the Tigalari script, read Tulu text from photos, and explore the land and culture of coastal Karnataka.</p>
+        <div class="cta">
+          <button class="btn light" data-goto="translate">Start translating →</button>
+          <button class="btn" data-goto="nadu">Explore Tulu Nadu</button>
+        </div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="credit" id="heroCredit">Kambala buffalo race at Pilikula · Anoop Kumar, CC BY 2.0</div>
+    </div>
+
+    <div class="facts">
+      <div class="card fact"><div class="k">Speakers</div><div class="v">~<span data-count="1.8">1.8</span> million</div><div class="d">1,846,427 in the 2011 Census of India</div></div>
+      <div class="card fact"><div class="k">Region</div><div class="v">Tulu Nadu</div><div class="d">Dakshina Kannada and Udupi (Karnataka), Kasaragod (Kerala)</div></div>
+      <div class="card fact"><div class="k">Language family</div><div class="v">Dravidian</div><div class="d">One of the five "Pancha Dravida" languages</div></div>
+      <div class="card fact"><div class="k">Own script</div><div class="v"><span class="tg">𑎡𑎻𑎳𑎻</span> Tigalari</div><div class="d">Added to Unicode 16.0 in 2024. Most Tulu today is written in Kannada script</div></div>
+      <div class="card fact"><div class="k">New year</div><div class="v">Bisu</div><div class="d">Celebrated around 14 April</div></div>
+    </div>
+
+    <h2 class="section-title">Glimpses of Tulu Nadu</h2>
+    <p class="section-sub">Theatre, festivals, food and coast. Hover to pause, click to explore.</p>
+    <div class="strip"><div class="track"><figure data-goto="nadu"><img src="static/img/yakshagana.jpg" alt="Yakshagana" loading="lazy"><figcaption>Yakshagana</figcaption></figure><figure data-goto="nadu"><img src="static/img/kambala.jpg" alt="Kambala" loading="lazy"><figcaption>Kambala</figcaption></figure><figure data-goto="nadu"><img src="static/img/kateel.jpg" alt="Kateel" loading="lazy"><figcaption>Kateel</figcaption></figure><figure data-goto="nadu"><img src="static/img/pili-vesha.jpg" alt="Pili Vesha" loading="lazy"><figcaption>Pili Vesha</figcaption></figure><figure data-goto="nadu"><img src="static/img/neer-dosa.jpg" alt="Neer dosa" loading="lazy"><figcaption>Neer dosa</figcaption></figure><figure data-goto="nadu"><img src="static/img/karkala.jpg" alt="Karkala" loading="lazy"><figcaption>Karkala</figcaption></figure><figure data-goto="nadu"><img src="static/img/udupi-krishna-matha.jpg" alt="Udupi Sri Krishna Matha" loading="lazy"><figcaption>Udupi Sri Krishna Matha</figcaption></figure><figure data-goto="nadu"><img src="static/img/goli-baje.jpg" alt="Goli baje" loading="lazy"><figcaption>Goli baje</figcaption></figure><figure data-goto="nadu"><img src="static/img/moodbidri.jpg" alt="Moodbidri" loading="lazy"><figcaption>Moodbidri</figcaption></figure><figure data-goto="nadu"><img src="static/img/kori-rotti.jpg" alt="Kori rotti" loading="lazy"><figcaption>Kori rotti</figcaption></figure><figure data-goto="nadu"><img src="static/img/malpe-beach.jpg" alt="Malpe" loading="lazy"><figcaption>Malpe</figcaption></figure><figure data-goto="nadu"><img src="static/img/st-marys-island.jpg" alt="St. Mary's Island" loading="lazy"><figcaption>St. Mary's Island</figcaption></figure><figure data-goto="nadu"><img src="static/img/mangalore-buns.jpg" alt="Mangalore buns" loading="lazy"><figcaption>Mangalore buns</figcaption></figure><figure data-goto="nadu"><img src="static/img/fish-curry-rice.jpg" alt="Fish curry and rice" loading="lazy"><figcaption>Fish curry and rice</figcaption></figure><figure data-goto="nadu"><img src="static/img/gadbad.jpg" alt="Gadbad ice cream" loading="lazy"><figcaption>Gadbad ice cream</figcaption></figure><figure data-goto="nadu"><img src="static/img/mangaluru.jpg" alt="Mangaluru" loading="lazy"><figcaption>Mangaluru</figcaption></figure><figure data-goto="nadu"><img src="static/img/panambur-beach.jpg" alt="Panambur Beach" loading="lazy"><figcaption>Panambur Beach</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/yakshagana.jpg" alt="Yakshagana" loading="lazy"><figcaption>Yakshagana</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/kambala.jpg" alt="Kambala" loading="lazy"><figcaption>Kambala</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/kateel.jpg" alt="Kateel" loading="lazy"><figcaption>Kateel</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/pili-vesha.jpg" alt="Pili Vesha" loading="lazy"><figcaption>Pili Vesha</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/neer-dosa.jpg" alt="Neer dosa" loading="lazy"><figcaption>Neer dosa</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/karkala.jpg" alt="Karkala" loading="lazy"><figcaption>Karkala</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/udupi-krishna-matha.jpg" alt="Udupi Sri Krishna Matha" loading="lazy"><figcaption>Udupi Sri Krishna Matha</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/goli-baje.jpg" alt="Goli baje" loading="lazy"><figcaption>Goli baje</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/moodbidri.jpg" alt="Moodbidri" loading="lazy"><figcaption>Moodbidri</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/kori-rotti.jpg" alt="Kori rotti" loading="lazy"><figcaption>Kori rotti</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/malpe-beach.jpg" alt="Malpe" loading="lazy"><figcaption>Malpe</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/st-marys-island.jpg" alt="St. Mary's Island" loading="lazy"><figcaption>St. Mary's Island</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/mangalore-buns.jpg" alt="Mangalore buns" loading="lazy"><figcaption>Mangalore buns</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/fish-curry-rice.jpg" alt="Fish curry and rice" loading="lazy"><figcaption>Fish curry and rice</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/gadbad.jpg" alt="Gadbad ice cream" loading="lazy"><figcaption>Gadbad ice cream</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/mangaluru.jpg" alt="Mangaluru" loading="lazy"><figcaption>Mangaluru</figcaption></figure><figure aria-hidden="true" data-goto="nadu"><img src="static/img/panambur-beach.jpg" alt="Panambur Beach" loading="lazy"><figcaption>Panambur Beach</figcaption></figure></div></div>
+
+    <h2 class="section-title">What you can do here</h2>
+    <p class="section-sub">Built with a small language model trained from scratch for Tulu.</p>
+    <div class="features">
+      <div class="card feature" data-goto="translate"><div class="ic" style="background:var(--accent-soft)">文</div><h3>Translate</h3><p>English and Kannada ⇄ Tulu. Choose Tulu in Kannada letters or in Tulu Lipi (Tigalari).</p><div class="go">Open translator →</div></div>
+      <div class="card feature" data-goto="ocr"><div class="ic" style="background:var(--green-soft)">🖼️</div><h3>Read text from images</h3><p>Upload a photo or screenshot of printed Tulu in Tigalari or Kannada script and get editable text.</p><div class="go">Recognise text →</div></div>
+      <div class="card feature" data-goto="convert"><div class="ic" style="background:var(--gold-soft)">⇄</div><h3>Convert scripts</h3><p>Turn Kannada-script Tulu into real Tigalari letters and back, instantly.</p><div class="go">Open converter →</div></div>
+    </div>
+  </section>
+
+  <!-- ======================= TRANSLATE ======================= -->
+  <section class="panel" id="p-translate">
+    <div class="card tr-card">
+      <div class="lang-row">
+        <div class="lang-tabs" id="srcTabs" role="tablist" aria-label="Translate from"></div>
+        <button class="icon" id="swap" title="Swap languages" aria-label="Swap languages">⇄</button>
+        <div class="lang-tabs" id="tgtTabs" role="tablist" aria-label="Translate to"></div>
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <textarea id="input" maxlength="3000" placeholder="Enter text" aria-label="Text to translate"></textarea>
+          <button class="icon" id="clear" title="Clear text" aria-label="Clear text">✕</button>
+          <div class="pane-foot"><span class="muted small" id="count">0 / 3000</span></div>
+        </div>
+        <div class="pane">
+          <div class="bar-loading" id="loading"></div>
+          <div class="out placeholder" id="output" aria-live="polite">Translation</div>
+          <div class="pane-foot">
+            <span id="methods"></span><span class="spacer"></span>
+            <button class="btn ghost" id="saveFix" style="display:none">Save correction</button>
+            <button class="icon" id="fix" title="Correct this translation" aria-label="Correct this translation">✎</button>
+            <button class="icon" id="copy" title="Copy translation" aria-label="Copy translation">⧉</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="try"><span class="muted small">Try:</span>
+      <button data-try="Hello">Hello</button>
+      <button data-try="How are you?">How are you?</button>
+      <button data-try="What is your name?">What is your name?</button>
+      <button data-try="Where are you going?">Where are you going?</button>
+      <button data-try="I am going home.">I am going home.</button>
+    </div>
+  </section>
+
+  <!-- ======================= OCR ======================= -->
+  <section class="panel" id="p-ocr">
+    <div class="note">Upload a photo or screenshot of printed Tulu text in <b>Tigalari script</b>, Kannada script or Malayalam-style Tulu Lipi. It works best on clean printed or on-screen text; handwriting and old manuscripts are not supported yet.</div>
+    <div class="grid2">
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept="image/*" hidden>
+        <div id="dropInner"><div style="font-size:38px">🖼️</div><div class="big">Drop an image here</div><div class="muted small">or click to browse · PNG, JPG · paste with Ctrl+V</div></div>
+      </label>
+      <div class="card">
+        <div class="head"><b>Recognised text</b><span class="spacer"></span>
+          <button class="btn ghost" id="ocrTranslate" disabled>Translate to English →</button></div>
+        <div class="ocr-out placeholder" id="ocrText">Results appear here</div>
+        <div id="ocrAlts"></div>
+        <div class="lines" id="ocrLines"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= CONVERTER ======================= -->
+  <section class="panel" id="p-convert">
+    <div class="note">Type in any box and the others update. <b>Tigalari</b> is the traditional Tulu script (Unicode 16). Conjuncts are joined automatically, word-final consonants take the looped virama, and short and long e/o share one letter, as in the script itself.</div>
+    <div class="grid3">
+      <div class="card"><div class="head"><b>Kannada script</b><span class="spacer"></span><button class="icon" data-copy="cvKn" title="Copy">⧉</button></div>
+        <textarea id="cvKn" placeholder="ಎನ್ನ ಪುದರ್…"></textarea></div>
+      <div class="card"><div class="head"><b>Tigalari script</b><span class="spacer"></span><button class="icon" data-copy="cvTg" title="Copy">⧉</button></div>
+        <textarea id="cvTg" class="tg" placeholder="𑎋𑎥𑏐𑎥 𑎦𑎻𑎣𑎬𑏏…"></textarea></div>
+      <div class="card"><div class="head"><b>Malayalam-style Tulu Lipi</b><span class="spacer"></span><button class="icon" data-copy="cvLp" title="Copy">⧉</button></div>
+        <textarea id="cvLp" placeholder="എന്ന പുദര്…"></textarea></div>
+    </div>
+  </section>
+
+  <!-- ======================= TULU NADU ======================= -->
+  <section class="panel" id="p-nadu">
+    <div class="nadu-banner">
+      <img src="static/img/malpe-beach.jpg" alt="Sunrise over the harbour at Malpe" data-parallax>
+      <span class="float" style="left:4%;font-size:28px;animation-duration:13s;animation-delay:-2s">𑎡𑎻𑎳𑎻</span><span class="float" style="left:14%;font-size:40px;animation-duration:17s;animation-delay:-8s">𑎒𑎻𑎞𑏐𑎭</span><span class="float" style="left:27%;font-size:24px;animation-duration:11s;animation-delay:-5s">𑎒𑏌𑎨𑎳</span><span class="float" style="left:55%;font-size:34px;animation-duration:15s;animation-delay:-1s">𑎨𑎹𑎱𑎻</span><span class="float" style="left:70%;font-size:26px;animation-duration:12s;animation-delay:-7s">𑎁𑎜𑎹</span><span class="float" style="left:84%;font-size:42px;animation-duration:19s;animation-delay:-10s">𑎥𑎸𑎞𑏎</span><span class="float" style="left:93%;font-size:26px;animation-duration:14s;animation-delay:-4s">𑎒𑎞𑎭𑏎</span>
+      <div class="in">
+        <div class="eyebrow">Discover</div>
+        <h1 class="rise"><span style="animation-delay:0.10s">T</span><span style="animation-delay:0.15s">u</span><span style="animation-delay:0.20s">l</span><span style="animation-delay:0.25s">u</span><span style="animation-delay:0.30s">&nbsp;</span><span style="animation-delay:0.35s">N</span><span style="animation-delay:0.40s">a</span><span style="animation-delay:0.45s">d</span><span style="animation-delay:0.50s">u</span></h1>
+        <div class="tgline"><span class="tg">𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑏎</span> · ತುಳುನಾಡ್</div>
+        <p>The land between the Western Ghats and the Arabian Sea.</p>
+      </div>
+    </div>
+
+    <div class="intro-text">
+      <p>Tulu Nadu is the Tulu-speaking coastal land of Karnataka and Kerala. It covers the Dakshina Kannada and Udupi districts of Karnataka and the Kasaragod district of Kerala, with Mangaluru, called <b>Kudla</b> in Tulu, as its largest city.</p>
+      <p>Tulu is a Dravidian language with a rich oral literature, the <i>paddanas</i>. The region is known for its theatre, its festivals tied to the paddy fields and the sea, and a cuisine built on rice, coconut and fish.</p>
+    </div>
+    <div class="glance">
+      <div class="card g"><div class="n"><span data-count="3">3</span></div><div class="l">districts</div><div class="d">Dakshina Kannada, Udupi, Kasaragod</div></div>
+      <div class="card g"><div class="n">~<span data-count="1.8">1.8</span>M</div><div class="l">Tulu speakers</div><div class="d">2011 Census of India</div></div>
+      <div class="card g"><div class="n indic">ಕುಡ್ಲ</div><div class="l">Kudla</div><div class="d">The Tulu name for Mangaluru</div></div>
+      <div class="card g"><div class="n tg">𑎡𑎻𑎳𑎻</div><div class="l">Tigalari</div><div class="d">Tulu's own script, in Unicode since 2024</div></div>
+    </div>
+
+
+    <h2 class="section-title">Parashurama Srishti <span class="indic muted" style="font-size:.7em">ಪರಶುರಾಮ ಸೃಷ್ಟಿ</span></h2>
+    <p class="section-sub">The legend of how the coast was born.</p>
+    <div class="card pk">
+      <div class="pk-scene" id="pkScene" aria-hidden="true">
+        <div class="pk-sun"></div>
+        <div class="pk-land"><span class="pk-label">ತುಳುನಾಡ್ · <span class="tg">𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑏎</span></span>
+          <i class="palm" style="left:44%"></i><i class="palm" style="left:58%;transform:scale(.8)"></i><i class="palm" style="left:72%;transform:scale(1.1)"></i></div>
+        <div class="pk-sea"><span class="pk-tag">ಅರಬ್ಬಿ ಕಡಲ್</span></div>
+        <div class="pk-ghats"><span class="pk-tag">ಪಶ್ಚಿಮ ಘಟ್ಟ</span></div>
+        <div class="pk-axe"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="29" y="16" width="6" height="44" rx="3" fill="#7a4a22"/><path d="M32 6c18-3 28 9 26 25-8-6-17-6-26-3z" fill="#d7dade" stroke="#8a8f96" stroke-width="2"/></svg></div>
+        <div class="pk-splash"></div>
+      </div>
+      <div class="pk-text">
+        <p>According to legend, the sage <b>Parashurama</b>, the sixth avatar of Vishnu, stood on the Western Ghats and threw his axe into the sea.
+        The waters drew back as far as the axe had flown, and the coastal land from Gokarna to Kanyakumari rose from the sea.</p>
+        <p>That is why the coast, with Tulu Nadu at its heart, is called <b>Parashurama Srishti</b>, "the creation of Parashurama".</p>
+        <button class="btn ghost" id="pkReplay">↻ Play again</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Tulu Nadu, in Tulu <span class="indic muted" style="font-size:.7em">ತುಳುಟು ತುಳುನಾಡ್</span></h2>
+    <p class="section-sub">A short welcome written in Tulu. Read it in Kannada script, in Tigalari, or in English.</p>
+    <div class="card tulu-read">
+      <div class="seg-tabs" role="tablist">
+        <button class="active" data-read="kn">ಕನ್ನಡ ಲಿಪಿ</button><button data-read="tg">Tigalari <span class="tg">𑎡𑎻𑎳𑎻</span></button><button data-read="en">English</button>
+      </div>
+      <div class="read kn active" data-read-body="kn"><p>ಪಡ್ಡಾಯಿಡ್ ಅರಬ್ಬಿ ಕಡಲ್, ಮೂಡಾಯಿಡ್ ಪಶ್ಚಿಮ ಘಟ್ಟದ ಕಾಡ್. ಈ ರಡ್ಡ್ ನಡುಟು ಇಪ್ಪುನ ಪೊರ್ಲುದ ನಾಡ್ ನಮ್ಮ ತುಳುನಾಡ್. ಪರಶುರಾಮೆ ಕಡಲ್ಗ್ ಕೊಡಲಿ ಬೀಜಿಯಗ ಕಡಲ್ ಪಿರ ಪೋದು ಈ ನಾಡ್ ಪುಟ್ಟುಂಡ್ ಪನ್ಪಿನ ನಂಬಿಕೆ ಉಂಡು. ಅಂಚಾದ್ ತುಳುನಾಡುನು “ಪರಶುರಾಮ ಸೃಷ್ಟಿ” ಪನ್ಪೆರ್.</p><p>ಯಕ್ಷಗಾನ, ಕಂಬಳ, ಪಿಲಿ ವೇಷ, ಪಾಡ್ದನೊಲು, ಬಿಸು ಬೊಕ್ಕ ಆಟಿದ ಆಚರಣೆಲು, ಉಂದು ಮಾತಲಾ ತುಳುನಾಡುದ ಸಂಸ್ಕೃತಿದ ಪೊರ್ಲು. ನೀರ್ ದೋಸೆ, ಪತ್ರೊಡೆ, ಕೋರಿ ರೊಟ್ಟಿ ಬೊಕ್ಕ ಮೀನ್ದ ಗಸಿ ತುಳುವೆರ್ನ ಅಡಿಗೆದ ಗುರ್ತ.</p><p>ತುಳು ಬಾಸೆ ದ್ರಾವಿಡ ಬಾಸೆಲೆಡ್ ಬಾರಿ ಪಿರಾಕ್ದ ಬಾಸೆ. ಐಕ್ ಸ್ವಂತ ಲಿಪಿ ಉಂಡು, ತಿಗಳಾರಿ. ನಮ್ಮ ಬಾಸೆನ್ ಬೊಕ್ಕ ಸಂಸ್ಕೃತಿನ್ ದುಂಬುದ ಜೋಕುಲೆಗ್ ತೆರಿಪಾವುನ ಕೆಲಸ ನಮ ಮಾತೆರ್ಲಾ ಮಲ್ಪೊಡು.</p><p>ನಿಗಲೆಗ್ ಸ್ವಾಗತ, ಸುಸ್ವಾಗತ!</p></div>
+      <div class="read tg" data-read-body="tg"><p>𑎦𑎞𑏐𑎞𑎸𑎫𑎹𑎞𑏎 𑎀𑎬𑎨𑏐𑎨𑎹 𑎒𑎞𑎭𑏎, 𑎪𑎼𑎞𑎸𑎫𑎹𑎞𑏎 𑎦𑎯𑏐𑎗𑎹𑎪 𑎕𑎜𑏐𑎜𑎣 𑎒𑎸𑎞𑏎. 𑎃 𑎬𑎞𑏐𑎞𑏎 𑎥𑎞𑎻𑎜𑎻 𑎂𑎦𑏐𑎦𑎻𑎥 𑎦𑏇𑎬𑏐𑎭𑎻𑎣 𑎥𑎸𑎞𑏎 𑎥𑎪𑏐𑎪 𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑏎. 𑎦𑎬𑎯𑎻𑎬𑎸𑎪𑏂 𑎒𑎞𑎭𑏐𑎔𑏏 𑎒𑏇𑎞𑎭𑎹 𑎨𑎺𑎙𑎹𑎫𑎔 𑎒𑎞𑎭𑏎 𑎦𑎹𑎬 𑎦𑏇𑎣𑎻 𑎃 𑎥𑎸𑎞𑏎 𑎦𑎻𑎜𑏐𑎜𑎻𑏌𑎞𑏎 𑎦𑎥𑏐𑎦𑎹𑎥 𑎥𑏌𑎨𑎹𑎒𑏂 𑎄𑏌𑎞𑎻. 𑎀𑏌𑎗𑎸𑎣𑏏 𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑎻𑎥𑎻 “𑎦𑎬𑎯𑎻𑎬𑎸𑎪 𑎱𑎽𑎰𑏐𑎜𑎹” 𑎦𑎥𑏐𑎦𑏂𑎬𑏏.</p><p>𑎫𑎒𑏐𑎰𑎔𑎸𑎥, 𑎒𑏌𑎨𑎳, 𑎦𑎹𑎭𑎹 𑎮𑏂𑎰, 𑎦𑎸𑎞𑏐𑎣𑎥𑏇𑎭𑎻, 𑎨𑎹𑎱𑎻 𑎨𑏇𑎒𑏐𑎒 𑎁𑎜𑎹𑎣 𑎁𑎗𑎬𑎠𑏂𑎭𑎻, 𑎄𑏌𑎣𑎻 𑎪𑎸𑎡𑎭𑎸 𑎡𑎻𑎳𑎻𑎥𑎸𑎞𑎻𑎣 𑎱𑏌𑎱𑏐𑎒𑎽𑎡𑎹𑎣 𑎦𑏇𑎬𑏐𑎭𑎻. 𑎥𑎺𑎬𑏏 𑎣𑏇𑎱𑏂, 𑎦𑎡𑏐𑎬𑏇𑎞𑏂, 𑎒𑏇𑎬𑎹 𑎬𑏇𑎜𑏐𑎜𑎹 𑎨𑏇𑎒𑏐𑎒 𑎪𑎺𑎥𑏐𑎣 𑎔𑎱𑎹 𑎡𑎻𑎳𑎻𑎮𑏂𑎬𑏐𑎥 𑎀𑎞𑎹𑎔𑏂𑎣 𑎔𑎻𑎬𑏐𑎡.</p><p>𑎡𑎻𑎳𑎻 𑎨𑎸𑎱𑏂 𑎣𑏐𑎬𑎸𑎮𑎹𑎞 𑎨𑎸𑎱𑏂𑎭𑏂𑎞𑏎 𑎨𑎸𑎬𑎹 𑎦𑎹𑎬𑎸𑎒𑏐𑎣 𑎨𑎸𑎱𑏂. 𑎎𑎒𑏏 𑎱𑏐𑎮𑏌𑎡 𑎭𑎹𑎦𑎹 𑎄𑏌𑎞𑎻, 𑎡𑎹𑎔𑎳𑎸𑎬𑎹. 𑎥𑎪𑏐𑎪 𑎨𑎸𑎱𑏂𑎥𑏏 𑎨𑏇𑎒𑏐𑎒 𑎱𑏌𑎱𑏐𑎒𑎽𑎡𑎹𑎥𑏏 𑎣𑎻𑏌𑎨𑎻𑎣 𑎙𑏇𑎒𑎻𑎭𑏂𑎔𑏏 𑎡𑏂𑎬𑎹𑎦𑎸𑎮𑎻𑎥 𑎒𑏂𑎭𑎱 𑎥𑎪 𑎪𑎸𑎡𑏂𑎬𑏐𑎭𑎸 𑎪𑎭𑏐𑎦𑏇𑎞𑎻.</p><p>𑎥𑎹𑎔𑎭𑏂𑎔𑏏 𑎱𑏐𑎮𑎸𑎔𑎡, 𑎱𑎻𑎱𑏐𑎮𑎸𑎔𑎡!</p></div>
+      <div class="read en" data-read-body="en"><p>The Arabian Sea to the west, the forests of the Western Ghats to the east: the beautiful land between the two is our Tulu Nadu. It is believed that when Parashurama threw his axe into the sea, the sea drew back and this land was born. That is why Tulu Nadu is called “Parashurama Srishti”.</p><p>Yakshagana, Kambala, Pili Vesha, the paddanas, and the customs of Bisu and Aati are all the beauty of Tulu Nadu's culture. Neer dosa, patrode, kori rotti and fish curry are the signature of Tuluva cooking.</p><p>Tulu is one of the oldest Dravidian languages. It has its own script, Tigalari. Passing our language and culture on to the next generation is a task for all of us.</p><p>Welcome, a warm welcome to you all!</p></div>
+    </div>
+
+    <h2 class="section-title">Arts &amp; traditions</h2>
+    <p class="section-sub">Performances and festivals that are part of everyday life in Tulu Nadu. Click a photo to see it larger.</p>
+    <div class="gallery">
+      <article class="card tile"><div class="ph"><img src="static/img/yakshagana.jpg" alt="Yakshagana artist in costume and make-up performing on stage" loading="lazy"></div>
+        <div class="body"><h3>Yakshagana</h3><div class="local">ಯಕ್ಷಗಾನ · <span class="tg">𑎫𑎒𑏐𑎰𑎔𑎸𑎥</span></div><p>A traditional theatre of dance, music, dialogue and grand costume, often performed through the night, telling stories from the epics in Kannada and Tulu.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/kambala.jpg" alt="A pair of buffaloes racing through a muddy track during Kambala" loading="lazy"></div>
+        <div class="body"><h3>Kambala</h3><div class="local">ಕಂಬಳ · <span class="tg">𑎒𑏌𑎨𑎳</span></div><p>A buffalo race through slushy paddy-field tracks, held in villages across the coast from November to March.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/pili-vesha.jpg" alt="Pili Vesha tiger dancers painted in yellow and black stripes" loading="lazy"></div>
+        <div class="body"><h3>Pili Vesha</h3><div class="local">ಪಿಲಿ ವೇಷ · <span class="tg">𑎦𑎹𑎭𑎹 𑎮𑏂𑎰</span></div><p>The tiger dance. Performers painted as tigers dance to drum beats during Navaratri and Krishna Janmashtami.</p></div></article>
+      <article class="card tile name-only">
+        <div class="body"><h3>Daivaradhane</h3><div class="local">ದೈವಾರಾಧನೆ<br><span class="tg">𑎣𑏅𑎮𑎸𑎬𑎸𑎤𑎥𑏂</span></div></div></article>
+    </div>
+    <div class="text-list">
+      <div class="card"><h4>Paddanas <span class="indic muted">ಪಾಡ್ದನ</span></h4><p>Oral epics sung in Tulu, such as the story of the twin heroes Koti and Chennaya.</p></div>
+      <div class="card"><h4>Tala-maddale <span class="indic muted">ತಾಳಮದ್ದಳೆ</span></h4><p>A seated form of Yakshagana with no costume or dance: the artists improvise the story through song and spoken debate.</p></div>
+      <div class="card"><h4>Bisu <span class="indic muted">ಬಿಸು</span></h4><p>The Tulu new year, around 14 April, welcomed with a display of fresh harvest.</p></div>
+      <div class="card"><h4>Aati <span class="indic muted">ಆಟಿ</span></h4><p>The monsoon month (July–August), with special dishes and the folk figure Aati Kalenja.</p></div>
+    </div>
+
+    <h2 class="section-title">The Tulu year</h2>
+    <p class="section-sub">When the big festivals and seasons come round.</p>
+    <div class="card cal">
+      <div class="cal-row cal-head"><span class="lab"></span><span style="grid-column:2">Jan</span><span style="grid-column:3">Feb</span><span style="grid-column:4">Mar</span><span style="grid-column:5">Apr</span><span style="grid-column:6">May</span><span style="grid-column:7">Jun</span><span style="grid-column:8">Jul</span><span style="grid-column:9">Aug</span><span style="grid-column:10">Sep</span><span style="grid-column:11">Oct</span><span style="grid-column:12">Nov</span><span style="grid-column:13">Dec</span></div>
+      <div class="cal-row"><span class="lab">Bisu (new year) <span class="indic muted">ಬಿಸು</span></span><i class="seg c1" style="grid-column:5/6;transition-delay:0.15s"></i></div>
+      <div class="cal-row"><span class="lab">Monsoon <span class="indic muted">ಮಳೆ</span></span><i class="seg c2" style="grid-column:7/11;transition-delay:0.27s"></i></div>
+      <div class="cal-row"><span class="lab">Aati <span class="indic muted">ಆಟಿ</span></span><i class="seg c3" style="grid-column:8/10;transition-delay:0.39s"></i></div>
+      <div class="cal-row"><span class="lab">Pili Vesha <span class="indic muted">ಪಿಲಿ ವೇಷ</span></span><i class="seg c4" style="grid-column:9/12;transition-delay:0.51s"></i></div>
+      <div class="cal-row"><span class="lab">Deepavali <span class="indic muted">ದೀಪಾವಳಿ</span></span><i class="seg c5" style="grid-column:11/13;transition-delay:0.63s"></i></div>
+      <div class="cal-row"><span class="lab">Kambala season <span class="indic muted">ಕಂಬಳ</span></span><i class="seg c6" style="grid-column:12/14;transition-delay:0.75s"></i><i class="seg c6" style="grid-column:2/5;transition-delay:0.75s"></i></div>
+      <div class="cal-row"><span class="lab">Yakshagana season <span class="indic muted">ಯಕ್ಷಗಾನ</span></span><i class="seg c1" style="grid-column:12/14;transition-delay:0.87s"></i><i class="seg c1" style="grid-column:2/7;transition-delay:0.87s"></i></div>
+    </div>
+
+    <h2 class="section-title">Food</h2>
+    <p class="section-sub">Rice, coconut, fresh fish and spice: the flavours of the coast.</p>
+    <div class="gallery">
+      <article class="card tile"><div class="ph"><img src="static/img/neer-dosa.jpg" alt="Neer dosa, thin rice crepes, on a plate" loading="lazy"></div>
+        <div class="body"><h3>Neer dosa</h3><div class="local">ನೀರ್ ದೋಸೆ · <span class="tg">𑎥𑎺𑎬𑏏 𑎣𑏇𑎱𑏂</span></div><p>Soft, lacy crepes made from a thin rice batter. <i>Neer</i> means water in Tulu.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/kori-rotti.jpg" alt="Kori rotti, chicken curry over crisp rice wafers" loading="lazy"></div>
+        <div class="body"><h3>Kori rotti</h3><div class="local">ಕೋರಿ ರೊಟ್ಟಿ · <span class="tg">𑎒𑏇𑎬𑎹 𑎬𑏇𑎜𑏐𑎜𑎹</span></div><p>Chicken curry (<i>kori</i>) poured over crisp, dry rice wafers (<i>rotti</i>), a famous coastal dish.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/patrode.jpg" alt="Pieces of patrode on a plate" loading="lazy"></div>
+        <div class="body"><h3>Patrode</h3><div class="local">ಪತ್ರೊಡೆ · <span class="tg">𑎦𑎡𑏐𑎬𑏇𑎞𑏂</span></div><p>Colocasia leaves layered with spiced rice batter, rolled, steamed and sliced, often shallow-fried.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/goli-baje.jpg" alt="Goli baje fritters with coconut chutney" loading="lazy"></div>
+        <div class="body"><h3>Goli baje</h3><div class="local">ಗೋಳಿಬಜೆ · <span class="tg">𑎔𑏇𑎳𑎹𑎨𑎙𑏂</span></div><p>Soft, fluffy fritters, also known as Mangalore bajji, served hot with coconut chutney.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/moode.jpg" alt="Moode, idli steamed in a screw-pine leaf cylinder" loading="lazy"></div>
+        <div class="body"><h3>Moode</h3><div class="local">ಮೂಡೆ · <span class="tg">𑎪𑎼𑎞𑏂</span></div><p>Idli batter steamed in cylinders of screw-pine leaves, which give it a light fragrance.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/mangalore-buns.jpg" alt="Two Mangalore buns with chutney and sambar" loading="lazy"></div>
+        <div class="body"><h3>Mangalore buns</h3><p>Soft, slightly sweet fried bread made with ripe banana, a favourite for breakfast and tea time.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/fish-curry-rice.jpg" alt="A Mangalorean fish meal with curry, rice and fried fish on a banana leaf" loading="lazy"></div>
+        <div class="body"><h3>Fish curry and rice</h3><div class="local">ಮೀನ್ ಗಸಿ · <span class="tg">𑎪𑎺𑎥𑏏 𑎔𑎱𑎹</span></div><p>The everyday meal: a coconut-based fish curry with parboiled red rice.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/kane.jpg" alt="Fresh kane (ladyfish)" loading="lazy"></div>
+        <div class="body"><h3>Kane fry</h3><div class="local">ಕಾನೆ · <span class="tg">𑎒𑎸𑎥𑏂</span></div><p>Ladyfish coated in spices and semolina, then shallow-fried. Shown here fresh from the catch.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/gadbad.jpg" alt="A tall glass of gadbad ice cream" loading="lazy"></div>
+        <div class="body"><h3>Gadbad ice cream</h3><p>A tall glass of layered ice cream, fruit, jelly and nuts, made famous in Mangaluru.</p></div></article>
+    </div>
+
+    <h2 class="section-title">Places</h2>
+    <p class="section-sub">Temples, beaches and heritage along the Tulu coast.</p>
+    <div class="gallery">
+      <article class="card tile"><div class="ph"><img src="static/img/udupi-krishna-matha.jpg" alt="Udupi Sri Krishna Matha" loading="lazy"></div>
+        <div class="body"><h3>Udupi Sri Krishna Matha</h3><div class="local">ಉಡುಪಿ · <span class="tg">𑎄𑎞𑎻𑎦𑎹</span></div><p>A Krishna temple and monastery founded by Madhvacharya in the 13th century, famous for the Paryaya festival.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/karkala.jpg" alt="The monolithic Bahubali statue at Karkala" loading="lazy"></div>
+        <div class="body"><h3>Karkala</h3><div class="local">ಕಾರ್ಕಳ · <span class="tg">𑎒𑎸𑎬𑏐𑎒𑎳</span></div><p>Home to a 42-foot monolithic statue of Bahubali (Gommateshwara), erected in 1432.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/moodbidri.jpg" alt="Stone architecture of the Saavira Kambada Basadi at Moodbidri" loading="lazy"></div>
+        <div class="body"><h3>Moodbidri</h3><div class="local">ಮೂಡಬಿದಿರೆ · <span class="tg">𑎪𑎼𑎞𑎨𑎹𑎣𑎹𑎬𑏂</span></div><p>The Saavira Kambada Basadi, a Jain temple famous for its thousand pillars. The town is often called the Jain Kashi of the south.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/kateel.jpg" alt="The Kateel Sri Durgaparameshwari temple" loading="lazy"></div>
+        <div class="body"><h3>Kateel</h3><div class="local">ಕಟೀಲ್ · <span class="tg">𑎒𑎜𑎺𑎭𑏎</span></div><p>The Durgaparameshwari temple on an islet in the Nandini river, renowned for its Yakshagana troupes.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/dharmasthala.jpg" alt="Pilgrims at the temple in Dharmasthala" loading="lazy"></div>
+        <div class="body"><h3>Dharmasthala</h3><div class="local">ಧರ್ಮಸ್ಥಳ · <span class="tg">𑎤𑎬𑏐𑎪𑎱𑏐𑎢𑎳</span></div><p>A famous pilgrimage town on the banks of the Netravati river, home to the Sri Manjunatha temple.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/malpe-beach.jpg" alt="Sunrise over the harbour breakwater at Malpe" loading="lazy"></div>
+        <div class="body"><h3>Malpe</h3><div class="local">ಮಲ್ಪೆ · <span class="tg">𑎪𑎭𑏐𑎦𑏂</span></div><p>A busy fishing harbour and beach near Udupi, and the starting point for boats to St. Mary's Island.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/st-marys-island.jpg" alt="Rock formations on St. Mary's Island near Malpe" loading="lazy"></div>
+        <div class="body"><h3>St. Mary's Island</h3><p>Small islands off Malpe, known for their columnar basalt rocks, a National Geological Monument.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/panambur-beach.jpg" alt="Panambur Beach at dusk" loading="lazy"></div>
+        <div class="body"><h3>Panambur Beach</h3><div class="local">ಪಣಂಬೂರು · <span class="tg">𑎦𑎠𑏌𑎨𑎼𑎬𑎻</span></div><p>A wide, popular beach in Mangaluru, beside the New Mangalore Port.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/mangaluru.jpg" alt="Mangaluru city above a sea of coconut palms" loading="lazy"></div>
+        <div class="body"><h3>Mangaluru</h3><div class="local">ಕುಡ್ಲ · <span class="tg">𑎒𑎻𑎞𑏐𑎭</span></div><p>The largest city of Tulu Nadu and a major port, called Kudla in Tulu.</p></div></article>
+      <article class="card tile"><div class="ph"><img src="static/img/barkur.jpg" alt="The stone Chowlikeri temple at Barkur" loading="lazy"></div>
+        <div class="body"><h3>Barkur</h3><div class="local">ಬಾರ್ಕೂರು · <span class="tg">𑎨𑎸𑎬𑏐𑎒𑎼𑎬𑎻</span></div><p>A historic capital of the Alupa kings, with many old stone temples.</p></div></article>
+    </div>
+    <div class="text-list">
+      <div class="card"><h4>Ullal <span class="indic muted">ಉಳ್ಳಾಲ</span></h4><p>The seat of Rani Abbakka, the queen who fought the Portuguese in the 16th century.</p></div>
+    </div>
+
+    <h2 class="section-title">History</h2>
+    <p class="section-sub">A short timeline of the Tulu coast.</p>
+    <div class="timeline"><i class="fill"></i>
+      <div class="tl-item"><div class="yr">Legend</div><h4>Parashurama Srishti</h4><p>Parashurama throws his axe into the sea and the coast rises from the waters.</p></div>
+      <div class="tl-item"><div class="yr">Early centuries CE – 14th c.</div><h4>The Alupa kings</h4><p>The Alupa dynasty rules the coast for many centuries, from capitals at Udyavara, Mangaluru and Barkur.</p></div>
+      <div class="tl-item"><div class="yr">14th – 16th c.</div><h4>Vijayanagara rule</h4><p>The coast becomes part of the Vijayanagara Empire, governed from Barkur and Mangaluru.</p></div>
+      <div class="tl-item"><div class="yr">1432</div><h4>Bahubali of Karkala</h4><p>The 42-foot monolithic statue of Bahubali is raised at Karkala.</p></div>
+      <div class="tl-item"><div class="yr">16th c.</div><h4>Rani Abbakka</h4><p>Queen Abbakka of Ullal leads the resistance against the Portuguese.</p></div>
+      <div class="tl-item"><div class="yr">1799</div><h4>British rule</h4><p>After the fall of Tipu Sultan the region becomes the Canara district of the Madras Presidency.</p></div>
+      <div class="tl-item"><div class="yr">1956</div><h4>A new map</h4><p>South Canara joins Mysore State (now Karnataka), and Kasaragod joins Kerala.</p></div>
+      <div class="tl-item"><div class="yr">1994</div><h4>Tulu Sahitya Academy</h4><p>Karnataka founds an academy to promote Tulu language and literature.</p></div>
+      <div class="tl-item"><div class="yr">2024</div><h4>Tigalari goes digital</h4><p>The Tulu-Tigalari script is added to Unicode 16.0, so it can be typed and shown on any device.</p></div>
+    </div>
+
+    <h2 class="section-title">The language</h2>
+    <p class="section-sub">Tulu today.</p>
+    <div class="text-list">
+      <div class="card"><h4>Dravidian roots</h4><p>Tulu is a Dravidian language, related to Kannada, Tamil, Malayalam and Telugu.</p></div>
+      <div class="card"><h4>Its own script <span class="indic muted">𑎡𑎻𑎳𑎻</span></h4><p>Tigalari was used for palm-leaf manuscripts. Today Tulu is mostly written in Kannada script.</p></div>
+      <div class="card"><h4>A multilingual coast</h4><p>Tulu Nadu also speaks Kannada, Konkani, Beary and Malayalam; Tulu is the common tongue of the region.</p></div>
+      <div class="card"><h4>Beyond the coast</h4><p>Large Tulu-speaking communities live in Mumbai, Bengaluru and the Gulf countries.</p></div>
+    </div>
+
+    <h2 class="section-title">Say it in Tulu</h2>
+    <p class="section-sub">A few everyday phrases. Click the arrow to open one in the translator.</p>
+    <div class="card phrases">
+      <div class="phrase"><span class="kn">ಸೊಲ್ಮೆಲು</span><span class="tg tgx">𑎱𑏇𑎭𑏐𑎪𑏂𑎭𑎻</span><span class="en">Hello / Greetings</span><button class="icon" data-phrase="ಸೊಲ್ಮೆಲು" title="Open in translator">→</button></div>
+      <div class="phrase"><span class="kn">ಎಂಚ ಉಲ್ಲರ್?</span><span class="tg tgx">𑎋𑏌𑎗 𑎄𑎭𑏐𑎭𑎬𑏏?</span><span class="en">How are you?</span><button class="icon" data-phrase="ಎಂಚ ಉಲ್ಲರ್?" title="Open in translator">→</button></div>
+      <div class="phrase"><span class="kn">ಈರೆನ ಪುದರ್ ದಾದ?</span><span class="tg tgx">𑎃𑎬𑏂𑎥 𑎦𑎻𑎣𑎬𑏏 𑎣𑎸𑎣?</span><span class="en">What is your name?</span><button class="icon" data-phrase="ಈರೆನ ಪುದರ್ ದಾದ?" title="Open in translator">→</button></div>
+      <div class="phrase"><span class="kn">ಎನ್ನ ಪುದರ್ …</span><span class="tg tgx">𑎋𑎥𑏐𑎥 𑎦𑎻𑎣𑎬𑏏 …</span><span class="en">My name is …</span><button class="icon" data-phrase="ಎನ್ನ ಪುದರ್" title="Open in translator">→</button></div>
+      <div class="phrase"><span class="kn">ಮಸ್ತ್ ಎಡ್ಡೆ</span><span class="tg tgx">𑎪𑎱𑏐𑎡𑏏 𑎋𑎞𑏐𑎞𑏂</span><span class="en">Very good</span><button class="icon" data-phrase="ಮಸ್ತ್ ಎಡ್ಡೆ" title="Open in translator">→</button></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>Tulu · translation, text recognition and Tigalari script tools for Tulu. Tigalari is shown with the Mallige Unicode font by Prahlad Prasad Tantry (SIL Open Font License).</div>
+    <details style="margin-top:10px"><summary>Photo credits</summary><ul id="credits"></ul></details>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+<div id="progress"></div>
+<div id="lightbox" role="dialog" aria-modal="true" aria-label="Photo"><figure><img alt=""><figcaption></figcaption></figure><button class="icon lb-x" title="Close">✕</button></div>
+
+<script src="engine.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const api = async (url, body) => {
+  if (window.TuluEngine) return window.TuluEngine.api(url, body);   // published site: everything runs in the browser
+  const r = await fetch(url, body instanceof FormData ? {method:"POST", body}
+            : body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {});
+  const j = await r.json(); if (!r.ok) throw new Error(j.detail || "Request failed"); return j;
+};
+let toastTimer;
+const toast = m => { const t=$("#toast"); t.textContent=m; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),1900); };
+if (window.TuluEngine) window.TuluEngine.onStatus = m => {
+  if (!m) return;
+  toast(m);
+  const o = $("#output"); if (o && o.classList.contains("loading")) o.textContent = m;
+};
+const copy = t => navigator.clipboard.writeText(t).then(()=>toast("Copied"));
+const debounce = (f, ms=250) => { let h; return (...a) => { clearTimeout(h); h=setTimeout(()=>f(...a), ms); }; };
+const altBlock = (label, text, tg) => `<div class="alt"><div class="lbl">${label}</div><div class="val${tg?" tg":""}">${esc(text)}</div></div>`;
+
+// ---------- navigation (hash based, so back/forward work) ----------
+const TABS = ["home","translate","ocr","convert","nadu"];
+function show(tab, push=true){
+  if (!TABS.includes(tab)) tab = "home";
+  $$("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab===tab));
+  $$(".panel").forEach(p => p.classList.toggle("active", p.id==="p-"+tab));
+  if (push && location.hash !== "#"+tab) history.pushState(null, "", "#"+tab);
+  window.scrollTo({top:0, behavior: push ? "smooth" : "instant"});
+  if (tab==="translate") setTimeout(()=>$("#input").focus({preventScroll:true}), 200);
+}
+$$("nav.tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) show(g.dataset.goto); });
+window.addEventListener("popstate", () => show(location.hash.slice(1), false));
+show(location.hash.slice(1) || "home", false);
+
+// ---------- status ----------
+(async function loadStatus(){
+  try{
+    const s = await api("/api/status");
+    if (s.public) $("#fix").style.display = "none";   // corrections only on your own PC
+    const tr = s.translator, oc = s.ocr;
+    $("#status").innerHTML =
+      `<span class="pill"><span class="dot ${tr?"on":""}"></span>Translator</span>`+
+      `<span class="pill"><span class="dot ${oc?"on":""}"></span>OCR</span>`;
+  }catch(e){ $("#status").innerHTML = `<span class="pill">Offline</span>`; }
+})();
+
+// ---------- translator ----------
+const LANGS = [["en","English"],["kn","Kannada"],["tcy_kn","Tulu (Kannada)"],["tcy_tg","Tulu Lipi"]];
+const apiLang = v => v.startsWith("tcy") ? "tcy" : v;     // both Tulu options are "tcy"; the tab picks the script
+let src = "en", tgt = "tcy_tg", lastOut = "", lastReq = null, reqId = 0;
+function renderTabs(){
+  for (const [id, cur] of [["srcTabs", src], ["tgtTabs", tgt]]){
+    $("#"+id).innerHTML = LANGS.map(([v,l]) =>
+      `<button role="tab" data-v="${v}" class="${v===cur?"active":""}" aria-selected="${v===cur}">${l}</button>`).join("");
+  }
+}
+$("#srcTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  src = b.dataset.v; if (apiLang(src)===apiLang(tgt)) tgt = apiLang(src)==="tcy" ? "en" : "tcy_tg"; renderTabs(); translateNow(); };
+$("#tgtTabs").onclick = e => { const b = e.target.closest("button"); if (!b) return;
+  tgt = b.dataset.v; if (apiLang(src)===apiLang(tgt)) src = apiLang(tgt)==="tcy" ? "en" : "tcy_kn"; renderTabs(); translateNow(); };
+renderTabs();
+
+const inp = $("#input");
+function onInput(){
+  $("#count").textContent = `${inp.value.length} / 3000`;
+  $("#clear").classList.toggle("show", !!inp.value);
+}
+inp.addEventListener("input", () => { onInput(); autoTranslate(); });
+inp.addEventListener("keydown", e => { if (e.key==="Enter" && (e.ctrlKey||e.metaKey)) translateNow(); });
+$("#clear").onclick = () => { inp.value = ""; onInput(); resetOutput(); inp.focus(); };
+function resetOutput(){
+  lastOut = ""; lastReq = null; reqId++;
+  const o = $("#output"); o.className = "out placeholder"; o.textContent = "Translation"; $("#methods").innerHTML = "";
+  $("#loading").classList.remove("on");
+}
+$("#swap").onclick = () => {
+  $("#swap").classList.toggle("spin");
+  [src, tgt] = [tgt, src]; renderTabs();
+  if (lastOut){ inp.value = lastOut; onInput(); }
+  translateNow();
+};
+$("#copy").onclick = () => lastOut ? copy(lastOut) : toast("Nothing to copy yet");
+$$(".try button").forEach(b => b.onclick = () => {
+  src = "en"; if (apiLang(tgt)==="en") tgt = "tcy_tg"; renderTabs();
+  inp.value = b.dataset.try; onInput(); translateNow();
+});
+
+const autoTranslate = debounce(() => translateNow(), 650);
+async function translateNow(){
+  const text = inp.value.trim();
+  if (!text){ resetOutput(); return; }
+  const id = ++reqId, t = tgt, s = src;
+  $("#loading").classList.add("on"); $("#output").classList.add("loading");
+  try{
+    const r = await api("/api/translate", {text, src:apiLang(s), tgt:apiLang(t)});
+    if (id !== reqId) return;                      // a newer request is on its way
+    if (r.error) throw new Error(r.error);
+    lastOut = t === "tcy_tg" ? r.tigalari : t === "tcy_kn" ? r.kannada_script : r.translation;
+    lastReq = {text, src:apiLang(s), tgt:apiLang(t)};
+    const o = $("#output");
+    o.className = "out" + (t === "tcy_tg" ? " tg" : ""); o.contentEditable = "false";
+    o.textContent = lastOut || "(no output)";
+    o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop");
+    $("#saveFix").style.display = "none";
+    const label = m => m==="neural" ? "AI model" : m==="memory" ? "Verified sentence" : m==="dictionary" ? "Dictionary" : m==="your correction" ? "Corrected" : m;
+    const cls = m => m==="neural" ? "neural" : (m==="memory"||m==="dictionary"||m==="your correction") ? "good" : "";
+    $("#methods").innerHTML = [...new Set(r.methods)].map(m => `<span class="chip ${cls(m)}">${esc(label(m))}</span>`).join(" ");
+  }catch(e){ if (id === reqId) toast(e.message); }
+  if (id === reqId){ $("#loading").classList.remove("on"); $("#output").classList.remove("loading"); }
+}
+
+// corrections (hidden on the public site): edit the output in place, then save
+$("#fix").onclick = () => {
+  if (!lastReq) return toast("Translate something first");
+  const o = $("#output"); o.contentEditable = "true"; o.classList.add("editing"); o.focus();
+  $("#saveFix").style.display = ""; toast("Type the correct translation, then Save");
+};
+$("#saveFix").onclick = async () => {
+  const o = $("#output"), fixed = o.innerText.trim();
+  if (!fixed) return toast("Correction is empty");
+  try{
+    await api("/api/correct", {src:lastReq.src, src_text:lastReq.text, tgt:lastReq.tgt, translation:fixed});
+    lastOut = fixed; toast("Saved. It will be used from now on");
+    $("#methods").innerHTML = `<span class="chip good">Corrected</span>`;
+  }catch(e){ toast(e.message); }
+  o.contentEditable = "false"; o.classList.remove("editing"); $("#saveFix").style.display = "none";
+};
+
+// phrases on the Tulu Nadu page -> translator
+$$("[data-phrase]").forEach(b => b.onclick = () => {
+  src = "tcy_kn"; tgt = "en"; renderTabs(); inp.value = b.dataset.phrase; onInput(); show("translate"); translateNow();
+});
+
+// ---------- OCR ----------
+const drop = $("#drop"), file = $("#file");
+["dragenter","dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("hover"); }));
+["dragleave","drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("hover"); }));
+drop.addEventListener("drop", e => e.dataTransfer.files[0] && runOCR(e.dataTransfer.files[0]));
+file.onchange = () => file.files[0] && runOCR(file.files[0]);
+document.addEventListener("paste", e => {
+  if (!$("#p-ocr").classList.contains("active")) return;
+  const f = [...e.clipboardData.files].find(f => f.type.startsWith("image/")); if (f) runOCR(f);
+});
+let ocrKn = "";
+async function runOCR(f){
+  $("#dropInner").innerHTML = `<img src="${URL.createObjectURL(f)}" alt="uploaded image">`;
+  $("#ocrText").className = "ocr-out placeholder"; $("#ocrText").textContent = "Recognising…";
+  $("#ocrLines").innerHTML = ""; $("#ocrAlts").innerHTML = "";
+  const fd = new FormData(); fd.append("file", f);
+  try{
+    const r = await api("/api/ocr", fd);
+    if (r.error) { $("#ocrText").textContent = r.error; return; }
+    $("#ocrText").className = "ocr-out" + (r.script === "tigalari" ? " tg" : "");
+    $("#ocrText").textContent = r.text || "(no text found)";
+    ocrKn = r.kannada_script; $("#ocrTranslate").disabled = !r.text;
+    const alts = [["kannada","Kannada script",r.kannada_script],["tigalari","Tigalari script",r.tigalari],["lipi","Malayalam-style Tulu Lipi",r.tulu_lipi]]
+      .filter(a => a[0] !== r.script);
+    if (r.text) $("#ocrAlts").innerHTML = alts.map(a => altBlock(a[1], a[2], a[0]==="tigalari")).join("");
+    $("#ocrLines").innerHTML = (r.lines.length>1 ? r.lines : []).map(l =>
+      `<div class="line"><div class="t${r.script==="tigalari"?" tg":""}">${esc(l.text)}</div><div class="meter" title="confidence ${(l.confidence*100).toFixed(0)}%"><i style="width:${l.confidence*100}%"></i></div></div>`).join("");
+  }catch(e){ $("#ocrText").textContent = e.message; }
+}
+$("#ocrTranslate").onclick = () => {
+  src = "tcy_kn"; tgt = "en"; renderTabs(); inp.value = ocrKn; onInput(); show("translate"); translateNow();
+};
+
+// ---------- converter ----------
+const cvBoxes = {cvKn:"kannada_script", cvTg:"tigalari", cvLp:"tulu_lipi"};
+const runConvert = debounce(async (srcId) => {
+  try{
+    const r = await api("/api/convert", {text:$("#"+srcId).value, to:"all"});
+    for (const [id, key] of Object.entries(cvBoxes)) if (id !== srcId) $("#"+id).value = r[key];
+  }catch(e){ toast(e.message); }
+}, 200);
+Object.keys(cvBoxes).forEach(id => $("#"+id).addEventListener("input", () => runConvert(id)));
+$$("[data-copy]").forEach(b => b.onclick = () => copy($("#"+b.dataset.copy).value));
+
+
+// ================= animations =================
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// opening splash on every page load, click to skip
+(function splash(){
+  const el = $("#splash"); if (!el) return;
+  const close = () => { el.classList.add("hide"); document.body.classList.remove("splashing"); setTimeout(() => el.remove(), 900); };
+  if (reduceMotion) { el.remove(); return; }
+  document.body.classList.add("splashing");
+  el.addEventListener("click", close);
+  setTimeout(close, 3400);
+})();
+
+// hero slideshow with the photo credit of the current slide
+let credits = {}, heroIdx = 0;
+const heroImgs = $$("#slides img");
+function setHeroCredit(){
+  const img = heroImgs[heroIdx], c = img && credits[img.dataset.file];
+  if (c) $("#heroCredit").textContent = `${img.alt} · ${c.artist}, ${c.license}`;
+}
+(function slideshow(){
+  if (heroImgs.length < 2) return;
+  $("#dots").innerHTML = heroImgs.map((_, i) => `<i class="${i?"":"on"}"></i>`).join("");
+  const dots = $$("#dots i");
+  if (reduceMotion) return;
+  setInterval(() => {
+    if (!$("#p-home").classList.contains("active") || document.hidden) return;
+    heroImgs[heroIdx].classList.remove("on"); dots[heroIdx].classList.remove("on");
+    heroIdx = (heroIdx + 1) % heroImgs.length;
+    heroImgs[heroIdx].classList.add("on"); dots[heroIdx].classList.add("on"); setHeroCredit();
+  }, 5500);
+})();
+
+// in-view watcher: plain geometry checks on scroll, resize and page switches
+// (more predictable than IntersectionObserver for elements inside hidden tabs)
+const watchers = new Map();   // element -> callback, removed once fired
+function watchInView(el, cb){ watchers.set(el, cb); }
+function checkInView(){
+  const h = innerHeight;
+  for (const [el, cb] of watchers){
+    if (!el.getClientRects().length) continue;          // inside a hidden tab
+    const r = el.getBoundingClientRect();
+    if (r.top < h - 30 && r.bottom > 0){ watchers.delete(el); cb(el); }
+  }
+}
+(function(){
+  let ticking = false;
+  const kick = () => { if (!ticking){ ticking = true; requestAnimationFrame(() => { ticking = false; checkInView(); }); } };
+  addEventListener("scroll", kick, {passive:true}); addEventListener("resize", kick);
+  addEventListener("popstate", () => setTimeout(kick, 30));
+  document.addEventListener("click", () => setTimeout(kick, 30));
+  setInterval(() => { if (watchers.size) checkInView(); }, 500);   // backstop
+  window.__kickInView = kick;
+})();
+
+// reveal on scroll, staggered within each group
+(function reveal(){
+  if (reduceMotion) return;
+  const sel = ".fact,.feature,.tile,.cal,.tl-item,.glance .g,.intro-text p,.text-list .card,.phrase,.section-title,.section-sub,.intro > *,.tr-card,.try,.grid2 > *,.grid3 > *,.note,.strip";
+  const els = $$(sel).filter(e => !e.closest(".hero"));
+  els.forEach(e => {
+    const sib = [...e.parentElement.children].filter(x => els.includes(x));
+    e.style.transitionDelay = `${Math.min(sib.indexOf(e), 6) * 80}ms`;
+    e.classList.add("reveal");
+    watchInView(e, el => {
+      el.classList.add("shown");
+      setTimeout(() => { el.style.transitionDelay = ""; }, 1400);   // hover effects stay instant afterwards
+    });
+  });
+})();
+
+// count-up numbers
+(function counters(){
+  if (reduceMotion) return;
+  $$("[data-count]").forEach(el => watchInView(el, el => {
+    const end = parseFloat(el.dataset.count), dec = (el.dataset.count.split(".")[1] || "").length, t0 = performance.now();
+    const step = t => { const k = Math.min(1, (t - t0) / 1400), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (end * e).toFixed(dec); if (k < 1) requestAnimationFrame(step); };
+    el.textContent = (0).toFixed(dec); requestAnimationFrame(step);
+  }));
+})();
+checkInView();
+
+// Parashurama scene: plays when scrolled into view, replay button
+(function parashurama(){
+  const sc = $("#pkScene"); if (!sc) return;
+  const play = () => { sc.classList.remove("play"); void sc.offsetWidth; sc.classList.add("play"); };
+  if (!reduceMotion) watchInView(sc, () => setTimeout(play, 250));
+  $("#pkReplay").onclick = play;
+})();
+
+// Tulu reading card: Kannada script / Tigalari / English
+$$("[data-read]").forEach(b => b.onclick = () => {
+  $$("[data-read]").forEach(x => x.classList.toggle("active", x === b));
+  $$("[data-read-body]").forEach(x => x.classList.toggle("active", x.dataset.readBody === b.dataset.read));
+});
+
+// ================= more motion =================
+// scroll: progress bar, header, banner parallax, timeline fill
+(function scrollFx(){
+  const prog = $("#progress"), header = $("header.site");
+  let ticking = false;
+  const update = () => {
+    ticking = false;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    prog.style.setProperty("--p", max > 0 ? (scrollY / max).toFixed(4) : 0);
+    header.classList.toggle("scrolled", scrollY > 10);
+    if (reduceMotion) return;
+    const nadu = $("#p-nadu");
+    if (nadu && nadu.classList.contains("active")){
+      const img = $("[data-parallax]");
+      if (img) img.style.setProperty("--py", `${Math.min(scrollY, 600) * 0.25}px`);
+      const tl = $(".timeline");
+      if (tl){
+        const r = tl.getBoundingClientRect();
+        const f = Math.max(0, Math.min(1, (innerHeight * 0.75 - r.top) / r.height));
+        tl.style.setProperty("--fill", `${(f * 100).toFixed(1)}%`);
+      }
+    }
+  };
+  addEventListener("scroll", () => { if (!ticking){ ticking = true; requestAnimationFrame(update); } }, {passive:true});
+  addEventListener("resize", update);
+  addEventListener("hashchange", () => setTimeout(update, 50));
+  update();
+})();
+
+// 3D tilt on photo tiles
+if (!reduceMotion && matchMedia("(hover: hover)").matches){
+  $$(".tile").forEach(t => {
+    t.addEventListener("mousemove", e => {
+      const r = t.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      t.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`); t.style.setProperty("--rx", `${(-y * 7).toFixed(2)}deg`);
+    });
+    t.addEventListener("mouseleave", () => { t.style.removeProperty("--rx"); t.style.removeProperty("--ry"); });
+  });
+}
+
+// ripple on buttons
+if (!reduceMotion){
+  document.addEventListener("pointerdown", e => {
+    const b = e.target.closest(".btn"); if (!b) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height), sp = document.createElement("span");
+    sp.className = "ripple"; sp.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d/2}px;top:${e.clientY - r.top - d/2}px`;
+    b.appendChild(sp); setTimeout(() => sp.remove(), 700);
+  });
+}
+
+// lightbox for photos
+(function lightbox(){
+  const lb = $("#lightbox"), img = $("#lightbox img"), cap = $("#lightbox figcaption");
+  const close = () => lb.classList.remove("open");
+  document.addEventListener("click", e => {
+    const ph = e.target.closest(".tile .ph img");
+    if (ph){
+      const file = ph.getAttribute("src").split("/").pop(), c = credits[file];
+      const title = ph.closest(".tile").querySelector("h3")?.textContent || "";
+      img.src = ph.src; img.alt = ph.alt;
+      cap.innerHTML = ""; cap.append(title);
+      if (c){ const sm = document.createElement("small"); sm.textContent = `Photo: ${c.artist}, ${c.license}`; cap.append(sm); }
+      lb.classList.add("open"); return;
+    }
+    if (lb.classList.contains("open") && (e.target === lb || e.target.closest(".lb-x") || e.target === img)) close();
+  });
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+})();
+
+// ---------- photo credits ----------
+fetch("static/img/CREDITS.json").then(r => r.json()).then(list => {
+  list.forEach(c => credits[c.file] = c); setHeroCredit();
+  $("#credits").innerHTML = list.map(c =>
+    `<li>${esc(c.file.replace(".jpg","").replace(/-/g," "))}: ${esc(c.artist)}, <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.license)}</a> (Wikimedia Commons)</li>`).join("");
+}).catch(()=>{});
+</script>
+</body>
+</html>

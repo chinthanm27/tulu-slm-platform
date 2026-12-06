@@ -6,3 +6,4 @@ __pycache__/
 *.png
 models/*.log
 models/ocr_v1*
+web_models/
