@@ -101,7 +101,11 @@ class SynthText(IterableDataset):
             ren, size = self.tg_renderer, r.randint(26, 52)
         else:
             ren, size = r.choice(self.renderers), r.randint(22, 44)
-        ink = ren.render(text, size).astype(np.float32) / 255.0
+        return self.style(ren.render(text, size).astype(np.float32) / 255.0)
+
+    def style(self, ink):
+        """ink map (0..1, 1 = ink) -> realistic photo/scan-like image tensor."""
+        r = self.rng
         ph, pw = r.randint(2, 10), r.randint(2, 16)
         ink = np.pad(ink, ((ph, r.randint(2, 10)), (pw, r.randint(2, 16))))
         bg = r.uniform(170, 255)

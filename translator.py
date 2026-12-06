@@ -3,6 +3,7 @@
 Directions: en->tcy, tcy->en, kn->tcy, tcy->kn  (tcy = Tulu, Kannada script).
 Train:   python translator.py --minutes 40
 """
+import romanize
 import argparse
 import csv
 from pathlib import Path
@@ -319,6 +320,14 @@ class Translator:
         text = clean(text)
         if not text:
             return {"error": "empty text"}
+        read_as = None
+        if src in ("en", "auto", "tcy") and romanize.is_roman_tulu(text):
+            # Tulu typed in English letters ("encha ullar"): spell it in Kannada script first
+            text = read_as = romanize.to_kannada(text)
+            src = "tcy"
+            if tgt == "tcy":
+                return {"source_lang": "tcy", "target_lang": "tcy", "translation": text,
+                        "methods": ["read as Tulu"], "read_as": read_as, **all_scripts(text)}
         if src == "auto":
             sc = detect_script(text)
             src = "en" if sc == "latin" else "tcy"
@@ -339,7 +348,9 @@ class Translator:
             methods.append(m)
         result = " ".join(outs)
         res = {"source_lang": src, "target_lang": tgt, "translation": result,
-               "methods": methods}
+               "methods": methods + (["read as Tulu"] if read_as else [])}
+        if read_as:
+            res["read_as"] = read_as
         if tgt == "tcy":
             res.update(all_scripts(result))
         else:

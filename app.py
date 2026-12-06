@@ -122,6 +122,23 @@ def convert(req: ConvertReq):
     return res
 
 
+class AskReq(BaseModel):
+    question: str
+    history: list[dict] = []
+
+
+@app.post("/api/ask")
+def ask_endpoint(req: AskReq):
+    from ask import ask, AskError
+    if not req.question.strip():
+        raise HTTPException(400, "type a question")
+    if len(req.question) > 1000:
+        raise HTTPException(400, "question too long (max 1000 characters)")
+    try:
+        return ask(req.question, req.history[-6:])
+    except AskError as e:
+        raise HTTPException(e.status, str(e))
+
 
 if __name__ == "__main__":
     import uvicorn

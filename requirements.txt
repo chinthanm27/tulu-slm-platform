@@ -10,3 +10,4 @@ freetype-py
 fastapi
 uvicorn
 python-multipart
+anthropic>=1.0

@@ -36,6 +36,7 @@ def main():
     for f in ("translator_encoder.onnx", "translator_decoder.onnx", "ocr.onnx", "ocr_charset.json"):
         shutil.copy2(ROOT / "web_models" / f, OUT / "models" / f)
     shutil.copy2(ROOT / "models" / "translator_tokenizer.json", OUT / "models" / "translator_tokenizer.json")
+    shutil.copy2(ROOT / "models" / "tulu_chars.json", OUT / "models" / "tulu_chars.json")  # letter counts only
     rows = []
     if (ROOT / "corrections.csv").exists():
         with open(ROOT / "corrections.csv", encoding="utf-8", newline="") as f:

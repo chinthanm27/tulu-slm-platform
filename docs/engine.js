@@ -226,6 +226,91 @@
     }
 
     // ------------------------------------------------------------------ translator
+    // ------------------------------------------------------------------ Tulu typed in English letters (port of romanize.py)
+    const R_CONS = [["ksh",["ಕ್ಷ"]],["chh",["ಛ"]],["ch",["ಚ"]],["kh",["ಖ"]],["gh",["ಘ"]],["jh",["ಝ"]],
+      ["th",["ತ","ಥ"]],["dh",["ದ","ಧ"]],["ph",["ಫ"]],["bh",["ಭ"]],["sh",["ಶ","ಷ"]],
+      ["ng",["ಂಗ","ಙ"]],["k",["ಕ"]],["c",["ಕ"]],["q",["ಕ"]],["g",["ಗ"]],["j",["ಜ"]],["z",["ಜ"]],
+      ["t",["ತ","ಟ"]],["d",["ದ","ಡ"]],["n",["ನ","ಣ"]],["p",["ಪ"]],["f",["ಫ"]],["b",["ಬ"]],
+      ["m",["ಮ"]],["y",["ಯ"]],["r",["ರ"]],["l",["ಲ","ಳ"]],["v",["ವ"]],["w",["ವ"]],
+      ["s",["ಸ"]],["h",["ಹ"]],["x",["ಕ್ಸ"]]];
+    const R_VOW = [["aa",["ಆ"],["ಾ"]],["ai",["ಐ"],["ೈ"]],["au",["ಔ"],["ೌ"]],["ee",["ಈ","ಏ"],["ೀ","ೇ"]],
+      ["ii",["ಈ"],["ೀ"]],["oo",["ಊ","ಓ"],["ೂ","ೋ"]],["uu",["ಊ"],["ೂ"]],["ou",["ಔ"],["ೌ"]],
+      ["a",["ಅ","ಆ"],["","ಾ"]],["i",["ಇ","ಈ"],["ಿ","ೀ"]],["u",["ಉ","ಊ"],["ು","ೂ"]],
+      ["e",["ಎ","ಏ"],["ೆ","ೇ"]],["o",["ಒ","ಓ"],["ೊ","ೋ"]]];
+    const R_CONS_MAP = new Map(R_CONS), R_VOW_MAP = new Map(R_VOW.map(([k, i, g]) => [k, [i, g]]));
+    const R_ENGLISH_SHORT = new Set(["hi","hey","hello","ok","okay","yes","no","bye","a","i"]);
+    const R_ORDER = 4, R_MAX = 512;
+    let charLM = null;
+    async function loadCharLM() {
+      if (charLM) return charLM;
+      const m = await fetchJSON(base + "tulu_chars.json");
+      for (const lm of Object.values(m)) for (const d of Object.values(lm)) {
+        let t = 0; for (const v of Object.values(d)) t += v; d._total = t;
+      }
+      return (charLM = m);
+    }
+    function rUnits(word) {
+      const w = word.toLowerCase(), out = []; let i = 0;
+      outer: while (i < w.length) {
+        for (const [k] of R_VOW) if (w.startsWith(k, i)) { out.push(["V", k]); i += k.length; continue outer; }
+        for (const [k] of R_CONS) if (w.startsWith(k, i)) { out.push(["C", k]); i += k.length; continue outer; }
+        i++;
+      }
+      return out;
+    }
+    function spellings(word) {
+      const units = rUnits(word), choices = [];
+      units.forEach(([kind, key], j) => {
+        const prev = j ? units[j - 1][0] : null, nxt = j + 1 < units.length ? units[j + 1][0] : null;
+        if (kind === "V") { const [ind, sig] = R_VOW_MAP.get(key); choices.push(prev === "C" ? sig : ind); }
+        else {
+          let o = R_CONS_MAP.get(key);
+          if (nxt !== "V") { o = o.map(x => x + "್"); if ((key === "n" || key === "m") && nxt === "C") o = o.concat(["ಂ"]); }
+          choices.push(o);
+        }
+      });
+      const out = [];                                  // same order as itertools.product
+      const idx = choices.map(() => 0);
+      if (choices.some(c => !c.length)) return out;
+      while (out.length < R_MAX) {
+        out.push(choices.map((c, k) => c[idx[k]]).join(""));
+        let k = choices.length - 1;
+        while (k >= 0 && ++idx[k] === choices[k].length) { idx[k] = 0; k--; }
+        if (k < 0) break;
+      }
+      return out;
+    }
+    function wordLogprob(word, which = "kn") {
+      const lm = charLM[which], s = "^".repeat(R_ORDER - 1) + word + "$", ch = [...s];
+      let lp = 0;
+      for (let i = R_ORDER - 1; i < ch.length; i++) {
+        const c = ch[i]; let pen = 0, hit = false;
+        for (let k = R_ORDER - 1; k >= 0; k--) {
+          const d = lm[ch.slice(i - k, i).join("")];
+          if (d && Object.prototype.hasOwnProperty.call(d, c) && c !== "_total") { lp += pen + Math.log(d[c] / d._total); hit = true; break; }
+          pen += Math.log(0.4);
+        }
+        if (!hit) lp += pen + Math.log(1e-6);
+      }
+      return lp;
+    }
+    function wordToKannada(word) {
+      let c = spellings(word);
+      if (word.slice(0, 1).toLowerCase() === "y" && ["e", "a"].includes(word.slice(1, 2).toLowerCase())) c = c.concat(spellings(word.slice(1)));
+      if (!c.length) return word;
+      let best = c[0], bs = wordLogprob(c[0]);
+      for (let i = 1; i < c.length; i++) { const v = wordLogprob(c[i]); if (v > bs) { bs = v; best = c[i]; } }
+      return best;
+    }
+    const romanToKannada = text => text.replace(/[A-Za-z]+/g, w => wordToKannada(w));
+    function isRomanTulu(text) {
+      const words = (text.match(/[A-Za-z]+/g) || []).map(w => w.toLowerCase());
+      if (!words.length || words.every(w => R_ENGLISH_SHORT.has(w)) || /[^\x00-\x7F]/.test(text)) return false;
+      let tl = 0, en = 0;
+      for (const w of words) { tl += wordLogprob(w, "tl"); en += wordLogprob(w, "en"); }
+      return tl > en;
+    }
+
     let fixes = null;
     async function loadFixes() {
       if (fixes) return;
@@ -251,6 +336,15 @@
       await Promise.all([loadScripts(), loadFixes()]);
       text = clean(text);
       if (!text) return { error: "empty text" };
+      let readAs = null;
+      if (["en", "auto", "tcy"].includes(src)) {
+        await loadCharLM();
+        if (isRomanTulu(text)) {                         // Tulu typed in English letters
+          text = readAs = romanToKannada(text); src = "tcy";
+          if (tgt === "tcy") return { source_lang: "tcy", target_lang: "tcy", translation: text,
+                                      methods: ["read as Tulu"], read_as: readAs, ...allScripts(text) };
+        }
+      }
       if (src === "auto") src = detectScript(text) === "latin" ? "en" : "tcy";
       if (src === "tcy") text = toKannada(text);
       if (src === tgt) return { error: "source and target are the same" };
@@ -264,7 +358,8 @@
       const outs = [], methods = [];
       for (const p of parts) { const [o, m] = await one(p, src, tgt); outs.push(o); methods.push(m); }
       const result = outs.join(" ");
-      const res = { source_lang: src, target_lang: tgt, translation: result, methods };
+      const res = { source_lang: src, target_lang: tgt, translation: result, methods: readAs ? methods.concat(["read as Tulu"]) : methods };
+      if (readAs) res.read_as = readAs;
       if (tgt === "tcy") Object.assign(res, allScripts(result));
       else res.kannada_script = result;
       return res;
@@ -430,11 +525,13 @@
         return recognizeGray(await opts.imageToGray(f));
       }
       if (url === "/api/correct") throw new Error("corrections are disabled on the public site");
+      if (url === "/api/ask") throw new Error("Ask needs the AI server. It works when you run the app on your computer (python app.py) with an Anthropic API key.");
       throw new Error("unknown request " + url);
     }
 
     Object.assign(E, { api, translate, recognizeGray, encode, decode, loadTokenizer, loadScripts,
-                       kannadaToTigalari, tigalariToKannada, detectScript, normKey, clean });
+                       kannadaToTigalari, tigalariToKannada, detectScript, normKey, clean,
+                       loadCharLM, romanToKannada, isRomanTulu });
     return E;
   }
 

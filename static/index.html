@@ -123,6 +123,17 @@
   @keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
   .try{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}
   .try button{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:13.5px;transition:background .2s,border-color .2s,transform .2s var(--ease)}
+  .chat{display:flex;flex-direction:column;gap:14px;margin-bottom:14px}
+  .chat .q{align-self:flex-end;max-width:80%;background:var(--gold-soft);border:1px solid #ecd7a6;padding:10px 16px;border-radius:18px 18px 4px 18px;font:17px/1.5 var(--indic);white-space:pre-wrap}
+  .chat .a{align-self:flex-start;max-width:92%;background:#fff;border:1px solid var(--line);border-radius:18px 18px 18px 4px;padding:16px 18px;animation:askIn .45s var(--ease)}
+  .chat .a .tg{font-size:24px;line-height:1.7}
+  .chat .a .kn{font:18px/1.6 var(--indic);margin-top:6px}
+  .chat .a .en{color:var(--muted);margin-top:10px;font-size:15.5px;line-height:1.55;border-top:1px dashed var(--line);padding-top:10px}
+  .chat .a .err{color:#b3261e}
+  .chat .a.wait{color:var(--muted)}
+  .ask-row{display:flex;gap:10px}
+  .ask-row textarea{flex:1;min-height:54px;max-height:160px;resize:vertical;padding:14px 16px;border-radius:14px;border:1px solid var(--line);font:17px/1.45 var(--indic);background:#fff;color:var(--ink)}
+  @keyframes askIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
   .try button:hover{background:var(--gold-soft);border-color:#ecd7a6;transform:translateY(-1px)}
   @media (max-width:760px){
     .lang-row{grid-template-columns:1fr;}
@@ -425,6 +436,7 @@
     <nav class="tabs" aria-label="Sections">
       <button data-tab="home" class="active">Home</button>
       <button data-tab="translate">Translate</button>
+      <button data-tab="ask">Ask</button>
       <button data-tab="ocr">Text recognition</button>
       <button data-tab="convert">Script converter</button>
       <button data-tab="nadu">Tulu Nadu</button>
@@ -513,6 +525,22 @@
       <button data-try="What is your name?">What is your name?</button>
       <button data-try="Where are you going?">Where are you going?</button>
       <button data-try="I am going home.">I am going home.</button>
+    </div>
+  </section>
+
+  <!-- ======================= ASK ======================= -->
+  <section class="panel" id="p-ask">
+    <div class="note">Ask anything in English, Kannada script, Tigalari or Tulu. The answer comes in <b>Tigalari script</b>, Kannada-script Tulu and English. Answers come from an AI model (Claude) and can contain mistakes, especially in Tulu, so check anything important.</div>
+    <div class="chat" id="chat" aria-live="polite"></div>
+    <div class="ask-row">
+      <textarea id="askIn" maxlength="1000" placeholder="Ask a question… e.g. What is Kambala?" aria-label="Your question"></textarea>
+      <button class="btn" id="askGo">Ask</button>
+    </div>
+    <div class="try" id="askTry"><span class="muted small">Try:</span>
+      <button>What is Kambala?</button>
+      <button>Who was Rani Abbakka?</button>
+      <button>ಆಟಿ ತಿಂಗೊಲುಡು ದಾನೆ ಮಲ್ಪುವೆರ್?</button>
+      <button>How do I say thank you in Tulu?</button>
     </div>
   </section>
 
@@ -758,7 +786,7 @@ const debounce = (f, ms=250) => { let h; return (...a) => { clearTimeout(h); h=s
 const altBlock = (label, text, tg) => `<div class="alt"><div class="lbl">${label}</div><div class="val${tg?" tg":""}">${esc(text)}</div></div>`;
 
 // ---------- navigation (hash based, so back/forward work) ----------
-const TABS = ["home","translate","ocr","convert","nadu"];
+const TABS = ["home","translate","ask","ocr","convert","nadu"];
 function show(tab, push=true){
   if (!TABS.includes(tab)) tab = "home";
   $$("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab===tab));
@@ -766,6 +794,7 @@ function show(tab, push=true){
   if (push && location.hash !== "#"+tab) history.pushState(null, "", "#"+tab);
   window.scrollTo({top:0, behavior: push ? "smooth" : "instant"});
   if (tab==="translate") setTimeout(()=>$("#input").focus({preventScroll:true}), 200);
+  if (tab==="ask") setTimeout(()=>$("#askIn").focus({preventScroll:true}), 200);
 }
 $$("nav.tabs button").forEach(b => b.onclick = () => show(b.dataset.tab));
 document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) show(g.dataset.goto); });
@@ -844,7 +873,8 @@ async function translateNow(){
     $("#saveFix").style.display = "none";
     const label = m => m==="neural" ? "AI model" : m==="memory" ? "Verified sentence" : m==="dictionary" ? "Dictionary" : m==="your correction" ? "Corrected" : m;
     const cls = m => m==="neural" ? "neural" : (m==="memory"||m==="dictionary"||m==="your correction") ? "good" : "";
-    $("#methods").innerHTML = [...new Set(r.methods)].map(m => `<span class="chip ${cls(m)}">${esc(label(m))}</span>`).join(" ");
+    $("#methods").innerHTML = [...new Set(r.methods)].filter(m => m !== "read as Tulu").map(m => `<span class="chip ${cls(m)}">${esc(label(m))}</span>`).join(" ")
+      + (r.read_as ? ` <span class="chip good" title="You typed Tulu in English letters">Read as Tulu: ${esc(r.read_as)}</span>` : "");
   }catch(e){ if (id === reqId) toast(e.message); }
   if (id === reqId){ $("#loading").classList.remove("on"); $("#output").classList.remove("loading"); }
 }
@@ -903,6 +933,29 @@ async function runOCR(f){
 $("#ocrTranslate").onclick = () => {
   src = "tcy_kn"; tgt = "en"; renderTabs(); inp.value = ocrKn; onInput(); show("translate"); translateNow();
 };
+
+// ---------- ask ----------
+const askHistory = [];
+let asking = false;
+async function askNow(){
+  const q = $("#askIn").value.trim(); if (!q || asking) return;
+  asking = true; $("#askGo").disabled = true; $("#askIn").value = "";
+  const chat = $("#chat");
+  chat.insertAdjacentHTML("beforeend", `<div class="q">${esc(q)}</div>`);
+  const a = document.createElement("div"); a.className = "a wait"; a.textContent = "Thinking…"; chat.append(a);
+  a.scrollIntoView({behavior:"smooth", block:"nearest"});
+  try{
+    const r = await api("/api/ask", {question:q, history:askHistory});
+    a.className = "a";
+    a.innerHTML = `<div class="tg">${esc(r.tigalari)}</div><div class="kn">${esc(r.kannada_script)}</div><div class="en">${esc(r.english)}</div>`;
+    askHistory.push({q, a:r.english}); if (askHistory.length > 6) askHistory.shift();
+  }catch(e){ a.className = "a"; a.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+  asking = false; $("#askGo").disabled = false; $("#askIn").focus({preventScroll:true});
+  a.scrollIntoView({behavior:"smooth", block:"nearest"});
+}
+$("#askGo").onclick = askNow;
+$("#askIn").addEventListener("keydown", e => { if (e.key==="Enter" && !e.shiftKey){ e.preventDefault(); askNow(); } });
+$$("#askTry button").forEach(b => b.onclick = () => { $("#askIn").value = b.textContent; askNow(); });
 
 // ---------- converter ----------
 const cvBoxes = {cvKn:"kannada_script", cvTg:"tigalari", cvLp:"tulu_lipi"};
