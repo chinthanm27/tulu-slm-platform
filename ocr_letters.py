@@ -44,6 +44,19 @@ def load_letters(split):
     return out
 
 
+def load_binary(split):
+    """model tran/M/tulu.npz: the same letters as 32x32 black-and-white pictures -> (dark-on-light image, letter)."""
+    d = np.load(LETTER_DIR / "M" / "tulu.npz")
+    with open(LETTER_DIR / "M" / "classes.csv", encoding="utf-8") as f:
+        chars = {int(r["id"]): r["character"] for r in csv.DictReader(f)}
+    out = []
+    for x, y in zip(d["X_" + split], d["y_" + split]):
+        img = np.where(x, 0, 255).astype(np.uint8)
+        img = cv2.resize(img, (64, 64), interpolation=cv2.INTER_NEAREST)
+        out.append((np.pad(img, 8, constant_values=255), chars[int(y)], None))
+    return out
+
+
 def to_ink(img):
     """dark-on-light picture -> ink map 0..1 cropped to the letter."""
     g = img.astype(np.float32)
@@ -111,9 +124,10 @@ def letter_accuracy(model, test, charset):
 def main(minutes, threads, batch_size, workers):
     torch.set_num_threads(threads)
     hand = load_glyphs()
-    train_l = [(to_ink(img), ch) for img, ch, _ in load_letters("train")]
+    train_l = [(to_ink(img), ch) for img, ch, _ in load_letters("train") + load_binary("train")]
     test_l = load_letters("test")
-    print(f"letter pictures: {len(train_l)} train, {len(test_l)} test; handwritten letters: {len(hand)}")
+    test_b = load_binary("test")
+    print(f"letter pictures (colour + black-and-white): {len(train_l)} train, {len(test_l)} test; handwritten letters: {len(hand)}")
     corpus, _ = build_corpus_and_charset()
     model, charset, ck = load_model(sorted({c for _, c in train_l}))
 
@@ -123,7 +137,9 @@ def main(minutes, threads, batch_size, workers):
     p0, _ = evaluate(model, val_print, charset)
     h0, _ = evaluate(model, val_hand, charset)
     a0, _ = letter_accuracy(model, test_l, charset)
-    print(f"before: printed CER {p0:.3f} | handwritten CER {h0:.3f} | letter test accuracy {a0:.1%}", flush=True)
+    b0, _ = letter_accuracy(model, test_b, charset)
+    print(f"before: printed CER {p0:.3f} | handwritten CER {h0:.3f} | letter test accuracy {a0:.1%}"
+          f" | black-and-white letters {b0:.1%}", flush=True)
 
     dl = DataLoader(MixText(corpus, charset, hand, train_l), batch_size=batch_size, collate_fn=collate,
                     num_workers=workers, persistent_workers=workers > 0)
@@ -131,7 +147,7 @@ def main(minutes, threads, batch_size, workers):
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
     t0 = time.time()
     deadline = t0 + minutes * 60
-    best, step = -1.0, 0
+    best, step = a0 + b0 - p0 - h0, 0          # save only what beats the current model
     for X, Y, il, tl, _ in dl:
         frac = min(1.0, (time.time() - t0) / (deadline - t0))
         lr = 5e-4 * min(1, (step + 1) / 200) * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * frac)))
@@ -150,8 +166,10 @@ def main(minutes, threads, batch_size, workers):
             p, _ = evaluate(model, val_print, charset)
             h, _ = evaluate(model, val_hand, charset)
             a, _ = letter_accuracy(model, test_l, charset)
-            print(f"  printed CER {p:.3f} | handwritten CER {h:.3f} | letter test accuracy {a:.1%}", flush=True)
-            score = a - p - h
+            b, _ = letter_accuracy(model, test_b, charset)
+            print(f"  printed CER {p:.3f} | handwritten CER {h:.3f} | letter test accuracy {a:.1%}"
+                  f" | black-and-white letters {b:.1%}", flush=True)
+            score = a + b - p - h
             if p < p0 + 0.01 and h < h0 + 0.02 and score > best:   # keep what it already reads
                 best = score
                 torch.save({"model": model.state_dict(), "n_classes": len(charset), "charset": charset,

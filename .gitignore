@@ -10,3 +10,13 @@ web_models/
 
 # private training images: never published
 model tran/
+
+# private letter dataset copied into the project folder: never published
+/OFL.txt
+/README.txt
+/classes.csv
+/test.csv
+/val.csv
+/train.py
+/tulu.npz
+*.npz
