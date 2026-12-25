@@ -7,3 +7,6 @@ __pycache__/
 models/*.log
 models/ocr_v1*
 web_models/
+
+# private training images: never published
+model tran/

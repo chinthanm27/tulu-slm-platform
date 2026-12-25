@@ -258,11 +258,14 @@
       }
       return out;
     }
-    function spellings(word) {
+    function spellings(word, shortVowels = false) {
       const units = rUnits(word), choices = [];
       units.forEach(([kind, key], j) => {
         const prev = j ? units[j - 1][0] : null, nxt = j + 1 < units.length ? units[j + 1][0] : null;
-        if (kind === "V") { const [ind, sig] = R_VOW_MAP.get(key); choices.push(prev === "C" ? sig : ind); }
+        if (kind === "V") {
+          const [ind, sig] = R_VOW_MAP.get(key), o = prev === "C" ? sig : ind;
+          choices.push(shortVowels && ["a", "i", "u"].includes(key) ? o.slice(0, 1) : o);
+        }
         else {
           let o = R_CONS_MAP.get(key);
           if (nxt !== "V") { o = o.map(x => x + "್"); if ((key === "n" || key === "m") && nxt === "C") o = o.concat(["ಂ"]); }
@@ -311,6 +314,64 @@
       return tl > en;
     }
 
+    // ------------------------------------------------------------------ names (port of romanize.py)
+    const STAND_INS = [["Neville", "ನೆವಿಲ್ಲೆ"], ["Dobby", "ಡಾಬಿ"]];
+    let enWords = null;
+    async function loadEnglishWords() {
+      if (!enWords) enWords = new Set(await fetchJSON(base + "english_words.json"));
+      return enWords;
+    }
+    function bestBy(c) {
+      let best = c[0], bs = wordLogprob(c[0]);
+      for (let i = 1; i < c.length; i++) { const v = wordLogprob(c[i]); if (v > bs) { bs = v; best = c[i]; } }
+      return best;
+    }
+    function nameToKannada(word) {
+      const w = word.toLowerCase().replace(/(?<=[^aeiou])y$/, "i");
+      let c = spellings(w, true);
+      for (const [key, must] of [["ee", "ೀ"], ["oo", "ೂ"], ["esh", "ೇಶ"]])
+        if (w.includes(key)) { const k = c.filter(x => x.includes(must)); if (k.length) c = k; }
+      if (w.endsWith("i")) { const k = c.filter(x => x.endsWith("ಿ")); if (k.length) c = k; }
+      return c.length ? bestBy(c) : word;
+    }
+    function findNames(text) {
+      const seen = [];
+      for (const w of text.match(/[A-Za-z]+/g) || [])
+        if (!seen.includes(w) && w.length > 1 && !enWords.has(w.toLowerCase()) && !R_ENGLISH_SHORT.has(w.toLowerCase())) seen.push(w);
+      return seen;
+    }
+    const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    function protectNames(text) {
+      const swaps = [], names = findNames(text);
+      for (let i = 0; i < Math.min(STAND_INS.length, names.length); i++) {
+        text = text.replace(new RegExp("\\b" + reEsc(names[i]) + "\\b", "g"), STAND_INS[i][0]);
+        swaps.push([STAND_INS[i][1], nameToKannada(names[i]), names[i]]);
+      }
+      return [text, swaps];
+    }
+    function restoreNames(text, swaps) {
+      swaps.forEach(([standKn, nameKn, name], i) => { text = text.split(standKn).join(nameKn).split(STAND_INS[i][0]).join(name); });
+      return swaps.length ? text.replace(/[“”]/g, "") : text;
+    }
+    async function translateWithNames(text, src, tgt) {
+      await loadEnglishWords();
+      const words = text.match(/[A-Za-z]+/g) || [], found = findNames(text);
+      if (!found.length) return null;
+      if (words.length === 1) {
+        const name = nameToKannada(words[0]);
+        return { source_lang: "en", target_lang: tgt, translation: name, methods: ["name"],
+                 ...(tgt === "tcy" ? allScripts(name) : { kannada_script: name }) };
+      }
+      const [prot, swaps] = protectNames(text);
+      const res = await translate(prot, src, tgt, false);
+      if (res.translation === undefined) return res;
+      res.translation = restoreNames(res.translation, swaps);
+      if (tgt === "tcy") Object.assign(res, allScripts(res.translation)); else res.kannada_script = res.translation;
+      if (res.pivot !== undefined) res.pivot = restoreNames(res.pivot, swaps);
+      res.methods = res.methods.concat(["name"]);
+      return res;
+    }
+
     let fixes = null;
     async function loadFixes() {
       if (fixes) return;
@@ -332,10 +393,14 @@
       return [decode(await beamSearch(ids)), "neural"];
     }
 
-    async function translate(text, src, tgt) {
+    async function translate(text, src, tgt, names = true) {
       await Promise.all([loadScripts(), loadFixes()]);
       text = clean(text);
       if (!text) return { error: "empty text" };
+      if (names && ["en", "auto"].includes(src) && ["kn", "tcy"].includes(tgt) && detectScript(text) === "latin") {
+        await loadCharLM();
+        if (!isRomanTulu(text)) { const r = await translateWithNames(text, src, tgt); if (r) return r; }
+      }
       let readAs = null;
       if (["en", "auto", "tcy"].includes(src)) {
         await loadCharLM();
@@ -531,7 +596,7 @@
 
     Object.assign(E, { api, translate, recognizeGray, encode, decode, loadTokenizer, loadScripts,
                        kannadaToTigalari, tigalariToKannada, detectScript, normKey, clean,
-                       loadCharLM, romanToKannada, isRomanTulu });
+                       loadCharLM, romanToKannada, isRomanTulu, loadEnglishWords, nameToKannada });
     return E;
   }
 

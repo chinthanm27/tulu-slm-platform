@@ -171,12 +171,39 @@ def evaluate(model, val):
     return tot / max(n, 1)
 
 
+EVERYDAY_PATH = DATA_DIR / "everyday.csv"
+EVERYDAY_REPEAT = 20   # everyday sentences are few, so the model sees each one many times
+
+
+def load_everyday():
+    """Checked everyday sentences (data/everyday.csv, column checked = yes) plus saved
+    English<->Tulu corrections, as en/kn/tcy rows."""
+    rows = []
+    if EVERYDAY_PATH.exists():
+        ev = pd.read_csv(EVERYDAY_PATH, dtype=str).fillna("")
+        ok = ev[ev.checked.str.strip().str.lower().isin(["yes", "y", "1", "true", "ok"])]
+        rows += ok[["en", "kn", "tcy"]].to_dict("records")
+        print(f"everyday sentences: {len(ok)} checked of {len(ev)}")
+    if CORRECTIONS_PATH.exists():
+        fx = pd.read_csv(CORRECTIONS_PATH, dtype=str).fillna("")
+        for r in fx.itertuples():
+            if {r.src, r.tgt} == {"en", "tcy"}:
+                en, tcy = (r.src_text, r.translation) if r.src == "en" else (r.translation, r.src_text)
+                rows.append({"en": en, "kn": "", "tcy": tcy})
+    rows = [r for r in rows if r["en"].strip() and r["tcy"].strip()]
+    return pd.DataFrame(rows, columns=["en", "kn", "tcy"]).replace("", None)
+
+
 def train(minutes, threads, lr, resume):
     torch.set_num_threads(threads)
     random.seed(0)
     torch.manual_seed(0)
     tr = pd.read_csv(DATA_DIR / "train.csv")
     va = pd.read_csv(DATA_DIR / "val.csv")
+    extra = load_everyday()
+    if len(extra):
+        tr = pd.concat([tr] + [extra] * EVERYDAY_REPEAT, ignore_index=True)
+        print(f"added {len(extra)} everyday pairs x{EVERYDAY_REPEAT}")
     if TOK_PATH.exists() and resume:
         tok = load_tokenizer()
     else:
@@ -316,10 +343,14 @@ class Translator:
         out = self.model.beam_search(torch.tensor([ids]), beam=4)
         return self.tok.decode(out), "neural"
 
-    def translate(self, text, src, tgt):
+    def translate(self, text, src, tgt, names=True):
         text = clean(text)
         if not text:
             return {"error": "empty text"}
+        if names and src in ("en", "auto") and detect_script(text) == "latin" and not romanize.is_roman_tulu(text)                 and tgt in ("kn", "tcy"):
+            res = self._translate_with_names(text, src, tgt)
+            if res:
+                return res
         read_as = None
         if src in ("en", "auto", "tcy") and romanize.is_roman_tulu(text):
             # Tulu typed in English letters ("encha ullar"): spell it in Kannada script first
@@ -355,6 +386,31 @@ class Translator:
             res.update(all_scripts(result))
         else:
             res["kannada_script"] = result
+        return res
+
+    def _translate_with_names(self, text, src, tgt):
+        """Names the model does not know ("pradeep") are kept as names, spelled in Kannada script."""
+        words = romanize._WORD.findall(text)
+        found = romanize.find_names(text)
+        if not found:
+            return None
+        if len(words) == 1:                                 # just a name: no translation needed
+            name = romanize.name_to_kannada(words[0])
+            res = {"source_lang": "en", "target_lang": tgt, "translation": name, "methods": ["name"]}
+            res.update(all_scripts(name) if tgt == "tcy" else {"kannada_script": name})
+            return res
+        protected, swaps = romanize.protect_names(text)
+        res = self.translate(protected, src, tgt, names=False)
+        if "translation" not in res:
+            return res
+        res["translation"] = romanize.restore_names(res["translation"], swaps, tgt)
+        if tgt == "tcy":
+            res.update(all_scripts(res["translation"]))
+        else:
+            res["kannada_script"] = res["translation"]
+        if "pivot" in res:
+            res["pivot"] = romanize.restore_names(res["pivot"], swaps, "tcy")
+        res["methods"] = res["methods"] + ["name"]
         return res
 
 

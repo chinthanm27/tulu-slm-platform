@@ -54,8 +54,9 @@ def _units(word):
     return out
 
 
-def spellings(word):
-    """Every Kannada-script reading of one Latin word, most likely first."""
+def spellings(word, short_vowels=False):
+    """Every Kannada-script reading of one Latin word, most likely first.
+    short_vowels: a single a / i / u is always short (how names are usually typed)."""
     units = _units(word)
     cons, vow = dict(CONS), {k: (ind, sig) for k, ind, sig in VOW}
     choices = []
@@ -64,7 +65,8 @@ def spellings(word):
         nxt = units[j + 1][0] if j + 1 < len(units) else None
         if kind == "V":
             ind, sig = vow[key]
-            choices.append(sig if prev == "C" else ind)
+            opts = sig if prev == "C" else ind
+            choices.append(opts[:1] if short_vowels and key in ("a", "i", "u") else opts)
         else:
             opts = cons[key]
             if nxt != "V":                      # no vowel after it: dead consonant (ಲ್)
@@ -164,3 +166,62 @@ def is_roman_tulu(text):
     tulu = sum(word_logprob(w, "tl") for w in words)
     eng = sum(word_logprob(w, "en") for w in words)
     return tulu > eng
+
+
+# ---------------------------------------------------------------- names ("pradeep" -> ಪ್ರದೀಪ್)
+# The model learned almost no Indian names: it translates "pradeep" as if it were a word, and drops
+# names inside sentences. So a word that is not in the list of common English words
+# (models/english_words.json: words the corpus writes in lowercase, i.e. never names) is treated as a
+# name: it is swapped for a name the model handles well before translating, then swapped back,
+# spelled in Kannada script.
+EN_WORDS_PATH = Path(__file__).resolve().parent / "models" / "english_words.json"
+STAND_INS = [("Neville", "ನೆವಿಲ್ಲೆ"), ("Dobby", "ಡಾಬಿ")]
+_en_words = None
+
+
+def english_words():
+    global _en_words
+    if _en_words is None:
+        _en_words = set(json.loads(EN_WORDS_PATH.read_text(encoding="utf-8")))
+    return _en_words
+
+
+def name_spellings(word):
+    w = word.lower()
+    w = re.sub(r"(?<=[^aeiou])y$", "i", w)       # shetty -> shetti (but vinay stays vinay)
+    cands = spellings(w, short_vowels=True)
+    rules = [("ee", "ೀ"), ("oo", "ೂ"), ("esh", "ೇಶ")]  # pradeep, roopa, suresh: long vowels in names
+    for key, must in rules:
+        if key in w:
+            keep = [c for c in cands if must in c]
+            cands = keep or cands
+    if w.endswith("i"):
+        cands = [c for c in cands if c.endswith("ಿ")] or cands
+    return cands
+
+
+def name_to_kannada(word):
+    cands = name_spellings(word)
+    return max(cands, key=word_logprob) if cands else word
+
+
+def find_names(text):
+    """Latin words that are not common English words (and not tiny ones like 'a', 'I')."""
+    words = english_words()
+    return [w for w in dict.fromkeys(_WORD.findall(text))
+            if len(w) > 1 and w.lower() not in words and w.lower() not in ENGLISH_SHORT]
+
+
+def protect_names(text):
+    """-> (text with up to two names swapped for stand-ins, [(stand-in Kannada, name Kannada, name)])"""
+    swaps = []
+    for (stand_en, stand_kn), name in zip(STAND_INS, find_names(text)):
+        text = re.sub(rf"\b{re.escape(name)}\b", stand_en, text)
+        swaps.append((stand_kn, name_to_kannada(name), name))
+    return text, swaps
+
+
+def restore_names(text, swaps, tgt):
+    for (stand_en, _), (stand_kn, name_kn, name) in zip(STAND_INS, swaps):
+        text = text.replace(stand_kn, name_kn).replace(stand_en, name)
+    return text.replace("“", "").replace("”", "") if swaps else text

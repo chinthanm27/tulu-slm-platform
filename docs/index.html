@@ -872,7 +872,7 @@ async function translateNow(){
     o.textContent = lastOut || "(no output)";
     o.classList.remove("pop"); void o.offsetWidth; o.classList.add("pop");
     $("#saveFix").style.display = "none";
-    const label = m => m==="neural" ? "AI model" : m==="memory" ? "Verified sentence" : m==="dictionary" ? "Dictionary" : m==="your correction" ? "Corrected" : m;
+    const label = m => m==="neural" ? "AI model" : m==="memory" ? "Verified sentence" : m==="dictionary" ? "Dictionary" : m==="your correction" ? "Corrected" : m==="name" ? "Name kept" : m;
     const cls = m => m==="neural" ? "neural" : (m==="memory"||m==="dictionary"||m==="your correction") ? "good" : "";
     $("#methods").innerHTML = [...new Set(r.methods)].filter(m => m !== "read as Tulu").map(m => `<span class="chip ${cls(m)}">${esc(label(m))}</span>`).join(" ")
       + (r.read_as ? ` <span class="chip good" title="You typed Tulu in English letters">Read as Tulu: ${esc(r.read_as)}</span>` : "");
